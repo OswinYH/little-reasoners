@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Original CAT4-style practice puzzles for Pre-A and X levels. Not an official CAT4 test.">
+<title>Little Reasoners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one centred play column on dotted "exercise book" paper; big tap tiles, one question per screen.
+   Deliberately single light theme (a bright children's workbook look), all colours explicit. */
+:root{
+  --paper:#F2F6FB; --dot:#D6E0EE; --card:#FFFFFF; --ink:#1B2440; --muted:#5A6482; --line:#DCE4F0;
+  --accent:#FF6A3D; --accent-ink:#FFFFFF; --pick:#2F5BEA; --pick-soft:#E6EDFF;
+  --good:#1E9A55; --good-soft:#E3F6EA; --bad:#D63B3B; --bad-soft:#FDE8E8; --warn:#C77700; --warn-soft:#FFF3DC;
+  --verbal:#E8772A; --quant:#1E9A8A; --nonverbal:#7357D4; --spatial:#D3437A;
+  --f-display:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+  --f-emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:var(--f-body);font-size:17px;line-height:1.45;
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 40px;min-height:100%}
+#app{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.tile:focus-visible{outline:3px solid var(--pick);outline-offset:3px}
+.btn{font-family:var(--f-display);font-weight:600;font-size:1.1rem;border:none;border-radius:16px;padding:14px 22px;background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--line) inset;min-height:52px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 #D4512A}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #D4512A}
+.btn.blue{background:var(--pick);color:#fff;box-shadow:0 4px 0 #1F43B8}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:0 0 0 2px var(--line) inset;background:var(--card);color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.card{background:var(--card);border-radius:22px;box-shadow:0 1px 0 var(--line),0 0 0 1.5px var(--line) inset;padding:20px}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+
+/* Home */
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.brand-mark{width:48px;height:48px;flex:none}
+.brand h1{font-size:2rem;font-weight:700}
+.tagline{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.home-grid{display:grid;gap:16px}
+.section-label{font-family:var(--f-display);font-weight:600;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice{text-align:left;background:var(--card);border:none;border-radius:18px;padding:16px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:4px;min-width:0}
+.choice b{font-family:var(--f-display);font-size:1.6rem;font-weight:700}
+.choice span{color:var(--muted);font-size:.92rem}
+.choice[aria-pressed="true"]{box-shadow:0 0 0 3px var(--pick) inset;background:var(--pick-soft)}
+.choice[aria-pressed="true"] b{color:var(--pick)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1.5px solid var(--line)}
+.switch:first-of-type{border-top:none}
+.switch label{font-weight:700}
+.switch .hint{display:block;font-weight:500;color:var(--muted);font-size:.88rem}
+.toggle{appearance:none;width:56px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.toggle:checked{background:var(--good)}
+.toggle:checked::after{transform:translateX(24px)}
+.toggle:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.areas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.area-pill{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--paper);min-width:0}
+.area-dot{width:14px;height:14px;border-radius:50%;flex:none}
+.history{display:grid;gap:8px}
+.hist-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--paper);font-variant-numeric:tabular-nums}
+.disclaimer{font-size:.85rem;color:var(--muted);margin-top:18px;max-width:65ch}
+
+/* Quiz */
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.progress{flex:1;height:14px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset;overflow:hidden;min-width:0}
+.progress i{display:block;height:100%;background:var(--good);border-radius:999px;transition:width .25s}
+.qcount{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.icon-btn{width:48px;height:48px;border-radius:14px;border:none;background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset;display:grid;place-items:center;flex:none}
+.icon-btn svg{width:24px;height:24px}
+.timer{font-family:var(--f-display);font-weight:600;font-variant-numeric:tabular-nums;padding:8px 12px;border-radius:12px;background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset;white-space:nowrap}
+.timer.low{background:var(--warn-soft);color:var(--warn);box-shadow:0 0 0 1.5px var(--warn) inset}
+.qhead{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-display);font-weight:600;font-size:.85rem;padding:4px 10px;border-radius:999px;color:#fff;letter-spacing:.02em}
+.prompt{font-size:1.45rem;font-weight:600;margin-top:6px}
+.speak{background:var(--pick);color:#fff;box-shadow:0 3px 0 #1F43B8}
+.speak.on{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.stem{margin-bottom:16px}
+.opts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.tile{position:relative;background:var(--card);border:none;border-radius:20px;box-shadow:0 0 0 2px var(--line) inset,0 3px 0 var(--line);padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;flex:0 0 calc(25% - 9px);aspect-ratio:1;transition:transform .08s}
+.opts.n5 .tile{flex-basis:calc(20% - 10px)}
+.tile:active{transform:scale(.97)}
+.tile[aria-pressed="true"]{box-shadow:0 0 0 4px var(--pick) inset,0 3px 0 var(--pick);background:var(--pick-soft)}
+.tile .letter{position:absolute;top:6px;left:9px;font-family:var(--f-display);font-weight:600;font-size:.85rem;color:var(--muted)}
+.tile svg.fig,.tile svg.paper,.tile svg.poly,.tile svg.dots{width:80%;height:auto;max-width:100%}
+.emo{font-family:var(--f-emoji);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.1}
+.cap{font-size:.82rem;color:var(--muted);font-weight:700;text-align:center;line-height:1.1}
+.num{font-family:var(--f-display);font-weight:600;font-size:clamp(1.8rem,7vw,2.6rem);font-variant-numeric:tabular-nums}
+.bottom{display:flex;gap:12px;justify-content:space-between;margin-top:20px}
+.bottom .btn{flex:1;max-width:220px}
+.confirm{margin-top:14px;padding:14px;border-radius:16px;background:var(--warn-soft);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.confirm p{margin:0;flex:1 1 220px;font-weight:700}
+
+/* Stems */
+.strip{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.box{background:var(--card);border-radius:16px;box-shadow:0 0 0 2px var(--line) inset;width:clamp(64px,17vw,104px);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;min-width:0}
+.box svg{width:88%;height:auto}
+.box.q{background:var(--pick-soft);box-shadow:0 0 0 2px var(--pick) inset;border-style:dashed}
+.box.q b{font-family:var(--f-display);font-size:2.2rem;color:var(--pick)}
+.box .emo{font-size:clamp(2rem,6.5vw,3rem)}
+.group-box{display:inline-flex;gap:8px;padding:10px;border-radius:20px;border:3px dashed var(--line)}
+.arrow{font-family:var(--f-display);font-size:1.6rem;color:var(--muted)}
+.pair{display:flex;gap:8px;align-items:center;padding:6px 10px;border-radius:18px;background:rgba(255,255,255,.6)}
+.matrix{display:grid;grid-template-columns:auto auto auto;gap:8px 10px;justify-content:center;align-items:center}
+.machine{display:grid;gap:8px;justify-content:center}
+.machine .pair{justify-content:center}
+.fold{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fold .box{width:clamp(74px,22vw,150px)}
+.step-label{font-size:.8rem;color:var(--muted);font-weight:700;text-align:center}
+.target{display:flex;justify-content:center}
+.target .box{width:clamp(110px,30vw,160px)}
+
+/* Section intro */
+.intro{text-align:center;display:grid;gap:14px;justify-items:center;padding:28px 20px}
+.intro .big-icon{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;color:#fff}
+.intro .big-icon svg{width:48px;height:48px}
+.intro h2{font-size:2rem}
+.intro p{margin:0;max-width:46ch}
+
+/* Results */
+.score-hero{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.score-ring{width:132px;height:132px}
+.score-big{font-family:var(--f-display);font-size:2.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:4px;margin:4px 0}
+.stars svg{width:30px;height:30px}
+.area-rows{display:grid;gap:12px;margin-top:6px}
+.area-row{display:grid;grid-template-columns:minmax(0,170px) 1fr auto;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
+.bar{height:16px;border-radius:999px;background:var(--paper);overflow:hidden;box-shadow:0 0 0 1.5px var(--line) inset}
+.bar i{display:block;height:100%;border-radius:999px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{border:none;border-radius:999px;padding:8px 14px;font-weight:700;background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset}
+.fchip[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.review{display:grid;gap:14px}
+.rv{padding:16px}
+.rv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rv-head h3{font-size:1.1rem}
+.badge{font-family:var(--f-display);font-weight:600;font-size:.82rem;padding:3px 10px;border-radius:999px}
+.badge.ok{background:var(--good-soft);color:var(--good)}
+.badge.no{background:var(--bad-soft);color:var(--bad)}
+.badge.skip{background:var(--warn-soft);color:var(--warn)}
+.rv .prompt{font-size:1.05rem;margin:0 0 10px}
+.rv .stem{transform-origin:top center}
+.rv .opts .tile{flex-basis:calc(25% - 9px);cursor:default}
+.rv .opts.n5 .tile{flex-basis:calc(20% - 10px)}
+.rv .tile.correct{box-shadow:0 0 0 4px var(--good) inset;background:var(--good-soft)}
+.rv .tile.wrong{box-shadow:0 0 0 4px var(--bad) inset;background:var(--bad-soft)}
+.mark{position:absolute;top:-10px;right:-6px;font-family:var(--f-display);font-weight:600;font-size:.72rem;padding:2px 8px;border-radius:999px;color:#fff;white-space:nowrap}
+.mark.g{background:var(--good)}
+.mark.r{background:var(--bad)}
+.why{margin:10px 0 0;font-size:.95rem;color:var(--muted)}
+.why b{color:var(--ink)}
+
+@media (max-width:620px){
+  .tile{flex-basis:calc(50% - 6px)}
+  .opts.n5 .tile{flex-basis:calc(33.333% - 8px)}
+  .rv .opts .tile{flex-basis:calc(50% - 6px)}
+  .rv .opts.n5 .tile{flex-basis:calc(33.333% - 8px)}
+  .prompt{font-size:1.2rem}
+  .choice-row{grid-template-columns:1fr}
+  .areas-list{grid-template-columns:1fr}
+  .score-hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .area-row{grid-template-columns:minmax(0,1fr) auto}
+  .area-row .bar{grid-column:1 / -1;grid-row:2}
+  .stars{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="app" aria-live="polite"></div>
+
+<script id="engine">
+/* ---------- Question engine: original CAT4-style practice questions, generated from a seed ---------- */
+const Engine = (() => {
+  function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function makeR(seed){
+    const r=mulberry32(seed);
+    const R={
+      int:(a,b)=>a+Math.floor(r()*(b-a+1)),
+      pick:arr=>arr[Math.floor(r()*arr.length)],
+      shuffle:arr=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;},
+      chance:p=>r()<p
+    };
+    R.sample=(arr,n)=>R.shuffle(arr).slice(0,n);
+    return R;
+  }
+  const NOPT={pre:4,x:5};
+
+  /* ----- Pictures for verbal questions ----- */
+  const ITEMS=[];
+  function addGroup(family,group,list){list.split(',').forEach(s=>{const [e,name]=s.trim().split(' ');ITEMS.push({e,name:name.replace(/_/g,' '),family,group});});}
+  addGroup('animal','land','🐶 dog,🐱 cat,🐮 cow,🐷 pig,🐴 horse,🐘 elephant,🦁 lion,🐰 rabbit,🐵 monkey');
+  addGroup('animal','bird','🦉 owl,🦆 duck,🐧 penguin,🦅 eagle,🐔 chicken,🦜 parrot');
+  addGroup('animal','sea','🐟 fish,🐙 octopus,🐬 dolphin,🦀 crab,🐳 whale');
+  addGroup('food','fruit','🍎 apple,🍌 banana,🍇 grapes,🍓 strawberry,🍊 orange,🍐 pear,🍉 watermelon,🍒 cherries');
+  addGroup('food','veg','🥕 carrot,🥦 broccoli,🥔 potato,🥒 cucumber,🥬 lettuce');
+  addGroup('vehicle','road','🚗 car,🚌 bus,🚲 bike,🚜 tractor,🚒 fire_engine,🚕 taxi');
+  addGroup('vehicle','air','✈️ plane,🚁 helicopter,🚀 rocket');
+  addGroup('vehicle','water','⛵ sailing_boat,🚢 ship,🛶 canoe,🚤 speedboat');
+  addGroup('clothes','clothes','👕 T-shirt,👖 jeans,👗 dress,🧦 socks,🧢 cap,👟 trainers,🧣 scarf,🧤 gloves');
+  addGroup('music','music','🎸 guitar,🎹 piano,🥁 drum,🎺 trumpet,🎻 violin,🎷 saxophone');
+  addGroup('sky','sky','☀️ sun,🌙 moon,⭐ star,☁️ cloud,🌈 rainbow');
+  const PAIRS={
+    makes:{say:'makes',list:[['🐔','hen','🥚','egg'],['🐮','cow','🥛','milk'],['🐝','bee','🍯','honey'],['🐑','sheep','🧶','wool'],['🕷️','spider','🕸️','web']],filler:['sky','music']},
+    wears:{say:'goes on',list:[['🧤','gloves','✋','hand'],['👟','trainers','🦶','foot'],['👓','glasses','👀','eyes'],['🎧','headphones','👂','ears']],filler:['sky','music']},
+    uses:{say:'goes with',list:[['🔑','key','🔒','lock'],['✏️','pencil','📝','paper'],['⚽','ball','🥅','goal'],['✉️','letter','📮','postbox']],filler:['sky','animal']}
+  };
+  const emoTile=it=>`<span class="emo">${it.e}</span><span class="cap">${it.name}</span>`;
+  const emoBox=it=>`<div class="box"><span class="emo">${it.e}</span><span class="cap">${it.name}</span></div>`;
+  const listSay=arr=>arr.length<2?arr.join(''):arr.slice(0,-1).join(', ')+', or '+arr[arr.length-1];
+
+  /* ----- Shapes for non-verbal questions ----- */
+  const COLORS={red:'#E5484D',blue:'#2F6FED',yellow:'#EDB200',green:'#2EA44F',purple:'#8E4EC6'};
+  const VALS={shape:['circle','square','triangle','star','diamond','heart'],color:Object.keys(COLORS),fill:['solid','outline','striped'],size:['big','small'],count:[1,2,3]};
+  const ATTRS=['shape','color','fill','size','count','rot'];
+  let uid=0;
+  const pt=p=>p.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
+  function shapeEl(shape,cx,cy,r,a){
+    switch(shape){
+      case 'circle':return `<circle cx="${cx}" cy="${cy}" r="${(r*0.9).toFixed(1)}" ${a}/>`;
+      case 'square':{const s=r*0.8;return `<rect x="${(cx-s).toFixed(1)}" y="${(cy-s).toFixed(1)}" width="${(2*s).toFixed(1)}" height="${(2*s).toFixed(1)}" ${a}/>`;}
+      case 'triangle':return `<polygon points="${pt([[cx,cy-r],[cx+r*0.98,cy+r*0.75],[cx-r*0.98,cy+r*0.75]])}" ${a}/>`;
+      case 'diamond':return `<polygon points="${pt([[cx,cy-r],[cx+r*0.72,cy],[cx,cy+r],[cx-r*0.72,cy]])}" ${a}/>`;
+      case 'star':{const p=[];for(let i=0;i<10;i++){const rr=i%2?r*0.45:r;const an=-Math.PI/2+i*Math.PI/5;p.push([cx+rr*Math.cos(an),cy+rr*Math.sin(an)+r*0.08]);}return `<polygon points="${pt(p)}" ${a}/>`;}
+      case 'heart':return `<path d="M${cx},${(cy+r*0.85).toFixed(1)} C${(cx-r*1.35).toFixed(1)},${(cy-r*0.05).toFixed(1)} ${(cx-r*0.65).toFixed(1)},${(cy-r*1.15).toFixed(1)} ${cx},${(cy-r*0.4).toFixed(1)} C${(cx+r*0.65).toFixed(1)},${(cy-r*1.15).toFixed(1)} ${(cx+r*1.35).toFixed(1)},${(cy-r*0.05).toFixed(1)} ${cx},${(cy+r*0.85).toFixed(1)} Z" ${a}/>`;
+      case 'arrow':return `<polygon points="${pt([[cx,cy-r],[cx+r*0.72,cy-r*0.12],[cx+r*0.27,cy-r*0.12],[cx+r*0.27,cy+r],[cx-r*0.27,cy+r],[cx-r*0.27,cy-r*0.12],[cx-r*0.72,cy-r*0.12]])}" ${a}/>`;
+    }
+  }
+  function fig(s){
+    const id='pt'+(++uid);const col=COLORS[s.color];const n=s.count||1;
+    const pos={1:[[50,50]],2:[[28,50],[72,50]],3:[[50,28],[28,72],[72,72]]}[n];
+    const r={1:{big:38,small:21},2:{big:21,small:13},3:{big:19,small:12}}[n][s.size||'big'];
+    const fill=s.fill==='solid'?col:s.fill==='outline'?'#FFFFFF':`url(#${id})`;
+    const a=`fill="${fill}" stroke="${col}" stroke-width="4" stroke-linejoin="round"`;
+    const defs=s.fill==='striped'?`<defs><pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#FFFFFF"/><rect width="3.2" height="7" fill="${col}"/></pattern></defs>`:'';
+    const body=pos.map(([x,y])=>shapeEl(s.shape,x,y,r,a)).join('');
+    const rot=s.rot?` transform="rotate(${s.rot} 50 50)"`:'';
+    return `<svg viewBox="0 0 100 100" class="fig" aria-hidden="true">${defs}<g${rot}>${body}</g></svg>`;
+  }
+  const norm=s=>({shape:s.shape,color:s.color,fill:s.fill||'solid',size:s.size||'big',count:s.count||1,rot:(((s.rot||0)%360)+360)%360});
+  const fkey=s=>{const n=norm(s);return ATTRS.map(k=>n[k]).join('|');};
+  const figOpt=s=>({html:fig(s),key:fkey(s),data:norm(s)});
+  function randSpec(R,L){return {shape:R.pick(VALS.shape),color:R.pick(VALS.color),fill:L==='pre'?R.pick(['solid','solid','outline','striped']):R.pick(VALS.fill),size:'big',count:1,rot:0};}
+
+  /* ----- Dots and numbers ----- */
+  function dots(n,color){
+    color=color||'#1E9A8A';const per=n>6?5:Math.min(n,3);const rows=Math.ceil(n/per);const gap=18;
+    let out='';for(let i=0;i<n;i++){const row=Math.floor(i/per),col=i%per;const inRow=Math.min(per,n-row*per);
+      const x=50+(col-(inRow-1)/2)*gap;const y=50+(row-(rows-1)/2)*gap;out+=`<circle cx="${x}" cy="${y}" r="7" fill="${color}"/>`;}
+    return `<svg viewBox="0 0 100 100" class="dots" aria-hidden="true">${out}</svg>`;
+  }
+  const numHtml=n=>`<span class="num">${n}</span>`;
+
+  /* ----- Paper folding ----- */
+  function paper(holes,mode){
+    let g='';for(let i=1;i<4;i++){g+=`<line x1="${i*25}" y1="0" x2="${i*25}" y2="100" stroke="#E4EAF3" stroke-width="1"/><line x1="0" y1="${i*25}" x2="100" y2="${i*25}" stroke="#E4EAF3" stroke-width="1"/>`;}
+    let rect='<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="#FFF8E1" stroke="#B9A46A" stroke-width="3"/>';
+    let extra='';
+    if(mode==='halfV'){rect='<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="#C9D3E3" stroke-width="2" stroke-dasharray="5 5"/><rect x="50" y="1.5" width="48.5" height="97" fill="#FFF1C4" stroke="#B9A46A" stroke-width="3"/>';g='';}
+    if(mode==='halfH'){rect='<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="#C9D3E3" stroke-width="2" stroke-dasharray="5 5"/><rect x="1.5" y="50" width="97" height="48.5" fill="#FFF1C4" stroke="#B9A46A" stroke-width="3"/>';g='';}
+    if(mode==='foldV')extra='<line x1="50" y1="0" x2="50" y2="100" stroke="#5A6482" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M22 40 Q50 8 76 40" fill="none" stroke="#FF6A3D" stroke-width="4" stroke-linecap="round"/><polygon points="80,46 70,40 80,33" fill="#FF6A3D"/>';
+    if(mode==='foldH')extra='<line x1="0" y1="50" x2="100" y2="50" stroke="#5A6482" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M60 22 Q92 50 60 76" fill="none" stroke="#FF6A3D" stroke-width="4" stroke-linecap="round"/><polygon points="54,80 60,70 67,80" fill="#FF6A3D"/>';
+    const hs=holes.map(([c,r])=>`<circle cx="${12.5+25*c}" cy="${12.5+25*r}" r="7.5" fill="#1B2440"/>`).join('');
+    return `<svg viewBox="0 0 100 100" class="paper" aria-hidden="true">${rect}${g}${hs}${extra}</svg>`;
+  }
+  const hkey=hs=>{const s=[...new Set(hs.map(([c,r])=>c+','+r))];s.sort();return s.join(';');};
+  const hparse=k=>k?k.split(';').map(p=>p.split(',').map(Number)):[];
+
+  /* ----- Polyomino shapes (all asymmetric, so a flipped copy is never just a turned copy) ----- */
+  const PIECES=[
+    [[0,0],[0,1],[0,2],[1,2]],
+    [[1,0],[2,0],[0,1],[1,1]],
+    [[1,0],[2,0],[0,1],[1,1],[1,2]],
+    [[0,0],[1,0],[0,1],[1,1],[0,2]],
+    [[0,0],[0,1],[1,1],[1,2],[1,3]],
+    [[1,0],[0,1],[1,1],[1,2],[1,3]],
+    [[0,0],[0,1],[0,2],[0,3],[1,3]],
+    [[0,0],[1,0],[2,0],[2,1],[3,1]]
+  ];
+  function pnorm(cells){const mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));return cells.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
+  const pkey=c=>pnorm(c).map(p=>p.join(',')).join(';');
+  const prot=c=>pnorm(c.map(([x,y])=>[-y,x]));
+  const pmir=c=>pnorm(c.map(([x,y])=>[-x,y]));
+  function protN(c,n){let o=pnorm(c);for(let i=0;i<n;i++)o=prot(o);return o;}
+  const rotKeys=c=>new Set([0,1,2,3].map(n=>pkey(protN(c,n))));
+  function poly(cells,color){
+    const c=pnorm(cells);const w=Math.max(...c.map(p=>p[0]))+1,h=Math.max(...c.map(p=>p[1]))+1;
+    const size=Math.min(84/w,84/h);const ox=50-w*size/2,oy=50-h*size/2;
+    const rs=c.map(([x,y])=>`<rect x="${(ox+x*size).toFixed(1)}" y="${(oy+y*size).toFixed(1)}" width="${size.toFixed(1)}" height="${size.toFixed(1)}" fill="${color}" stroke="#1B2440" stroke-width="2.5" stroke-linejoin="round"/>`).join('');
+    return `<svg viewBox="0 0 100 100" class="poly" aria-hidden="true">${rs}</svg>`;
+  }
+
+  /* ----- helpers ----- */
+  function assemble(R,base,correct,cands,n){
+    const seen=new Set([correct.key]);const ds=[];
+    for(const d of cands){if(d&&!seen.has(d.key)){seen.add(d.key);ds.push(d);}if(ds.length===n-1)break;}
+    if(ds.length<n-1)return null;
+    const options=R.shuffle([correct,...ds]);
+    return Object.assign(base,{options,answer:options.indexOf(correct)});
+  }
+  function numCands(R,ans,extra,lo,hi){
+    const c=R.shuffle([ans+1,ans-1,ans+2,ans-2,...extra]).concat(R.shuffle([ans+3,ans-3,ans+4,ans-4,ans+5,ans+10]));
+    return c.filter(v=>Number.isInteger(v)&&v>=lo&&v<=hi&&v!==ans);
+  }
+
+  /* ===================== VERBAL ===================== */
+  function vOdd(R,L){
+    const n=NOPT[L];const gk=L==='pre'?'family':'group';
+    const groups={};ITEMS.forEach(it=>{(groups[it[gk]]=groups[it[gk]]||[]).push(it);});
+    const names=Object.keys(groups);
+    const main=R.pick(names.filter(g=>groups[g].length>=n-1));
+    const oddG=R.pick(names.filter(g=>g!==main));
+    const items=R.sample(groups[main],n-1);const odd=R.pick(groups[oddG]);
+    const all=R.shuffle([...items,odd]);
+    return {area:'verbal',type:'vOdd',prompt:'Which one does not belong with the others?',
+      say:'Which one does not belong? '+listSay(all.map(i=>i.name))+'.',stem:'',
+      options:all.map(it=>({html:emoTile(it),key:it.e,data:it})),answer:all.indexOf(odd),gk,
+      why:`The others are all ${groupWord(main)}. The ${odd.name} is not.`,
+      check:opts=>{const c={};opts.forEach(o=>c[o.data[gk]]=(c[o.data[gk]]||0)+1);const ks=Object.keys(c);
+        if(ks.length!==2)return [];return opts.map((o,i)=>c[o.data[gk]]===1?i:-1).filter(i=>i>=0);}};
+  }
+  function groupWord(g){return {animal:'animals',land:'land animals',bird:'birds',sea:'sea animals',food:'food you eat',fruit:'fruit',veg:'vegetables',vehicle:'ways to travel',road:'things that drive on roads',air:'things that fly',water:'boats',clothes:'clothes',music:'musical instruments',sky:'things in the sky'}[g]||g;}
+  function vBelongs(R,L){
+    const n=NOPT[L];const gk=L==='pre'?'family':'group';
+    const groups={};ITEMS.forEach(it=>{(groups[it[gk]]=groups[it[gk]]||[]).push(it);});
+    const g=R.pick(Object.keys(groups).filter(k=>groups[k].length>=4));
+    const pickd=R.sample(groups[g],4);const stem=pickd.slice(0,3),right=pickd[3];
+    const fam=right.family;
+    const otherFams=R.sample([...new Set(ITEMS.map(i=>i.family))].filter(f=>f!==fam),n-1);
+    const ds=otherFams.map(f=>R.pick(ITEMS.filter(i=>i.family===f)));
+    const base={area:'verbal',type:'vBelongs',prompt:'These go together. Which one belongs with them?',
+      stem:`<div class="strip"><div class="group-box">${stem.map(emoBox).join('')}</div></div>`,
+      why:`They are all ${groupWord(g)}, and so is the ${right.name}.`,stemData:stem,gk};
+    const q=assemble(R,base,{html:emoTile(right),key:right.e,data:right},ds.map(d=>({html:emoTile(d),key:d.e,data:d})),n);
+    if(!q)return null;
+    q.say=`These go together: ${stem.map(s=>s.name).join(', ')}. Which one belongs with them? `+listSay(q.options.map(o=>o.data.name))+'?';
+    q.check=opts=>opts.map((o,i)=>o.data[gk]===g&&!stem.includes(o.data)?i:-1).filter(i=>i>=0);
+    return q;
+  }
+  function vAnalogy(R,L){
+    const n=NOPT[L];const setName=R.pick(Object.keys(PAIRS));const set=PAIRS[setName];
+    const [p1,p2]=R.sample(set.list,2);
+    const right={e:p2[2],name:p2[3]};
+    let cands=R.shuffle(set.list.filter(p=>p!==p2).map(p=>({e:p[2],name:p[3]})));
+    const fill=R.shuffle(ITEMS.filter(i=>set.filler.includes(i.family)));
+    cands=cands.concat(fill);
+    const mk=it=>({html:emoTile(it),key:it.e,data:it});
+    const base={area:'verbal',type:'vAnalogy',prompt:'Which picture finishes the second pair in the same way?',
+      stem:`<div class="strip"><div class="pair">${emoBox({e:p1[0],name:p1[1]})}<span class="arrow">→</span>${emoBox({e:p1[2],name:p1[3]})}</div><div class="pair">${emoBox({e:p2[0],name:p2[1]})}<span class="arrow">→</span><div class="box q"><b>?</b></div></div></div>`,
+      why:`A ${p1[1]} ${set.say} ${p1[3]}, and ${p2[1]} ${set.say} ${p2[3]}.`};
+    const q=assemble(R,base,mk(right),cands.map(mk),n);
+    if(!q)return null;
+    q.say=`${p1[1]} ${set.say} ${p1[3]}. ${p2[1]} ${set.say}... what? Is it `+listSay(q.options.map(o=>o.data.name))+'?';
+    q.check=opts=>opts.map((o,i)=>o.data.e===p2[2]?i:-1).filter(i=>i>=0);
+    return q;
+  }
+
+  /* ===================== QUANTITATIVE ===================== */
+  function qSeries(R,L){
+    const n=NOPT[L];let rule,terms;
+    if(L==='pre'){
+      rule=R.pick([{k:'add',d:1},{k:'add',d:1},{k:'add',d:2},{k:'add',d:-1},{k:'add',d:-2}]);
+      let s;if(rule.d===1)s=R.int(1,6);else if(rule.d===2)s=R.int(1,2);else if(rule.d===-1)s=R.int(5,10);else s=R.int(9,10);
+      terms=[0,1,2,3,4].map(i=>s+i*rule.d);
+    }else{
+      rule=R.pick([{k:'add',d:R.pick([2,3,4,5])},{k:'add',d:10},{k:'add',d:-R.pick([2,3,5])},{k:'mul',d:2},{k:'grow'},{k:'add',d:R.pick([2,3])}]);
+      if(rule.k==='add'){let s=rule.d>0?R.int(1,rule.d===10?9:15):R.int(4*(-rule.d)+1,4*(-rule.d)+15);terms=[0,1,2,3,4].map(i=>s+i*rule.d);}
+      else if(rule.k==='mul'){const s=R.int(1,3);terms=[0,1,2,3,4].map(i=>s*2**i);}
+      else{const s=R.int(1,5);terms=[s];for(let i=1;i<5;i++)terms.push(terms[i-1]+i);}
+    }
+    const ans=terms[4],shown=terms.slice(0,4);
+    const dotsMode=L==='pre';
+    const show=v=>dotsMode?dots(v):numHtml(v);
+    const cand=numCands(R,ans,[shown[3],shown[2]],1,dotsMode?10:120);
+    const base={area:'quant',type:'qSeries',prompt:dotsMode?'Count the dots. Which box comes next?':'What number comes next?',
+      stem:`<div class="strip">${shown.map(v=>`<div class="box">${show(v)}</div>`).join('')}<div class="box q"><b>?</b></div></div>`,
+      say:dotsMode?'Count the dots in each box. Which box comes next?':`Look at the numbers: ${shown.join(', ')}. What number comes next?`,
+      why:rule.k==='add'?`Each step ${rule.d>0?'adds':'takes away'} ${Math.abs(rule.d)}: ${shown.join(', ')}, ${ans}.`:rule.k==='mul'?`Each number is doubled: ${shown.join(', ')}, ${ans}.`:`The jumps grow by one each time (+1, +2, +3, +4): ${shown.join(', ')}, ${ans}.`};
+    const q=assemble(R,base,{html:show(ans),key:'n'+ans,data:ans},cand.map(v=>({html:show(v),key:'n'+v,data:v})),n);
+    if(!q)return null;
+    q.check=opts=>{const next=rule.k==='add'?shown[3]+rule.d:rule.k==='mul'?shown[3]*2:shown[3]+(shown[3]-shown[2])+1;
+      if(rule.k==='add'&&!shown.every((v,i)=>i===0||v-shown[i-1]===rule.d))return [];
+      return opts.map((o,i)=>o.data===next?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+  function qAnalogy(R,L){
+    const n=NOPT[L];let rule,f,ins;
+    if(L==='pre'){
+      rule=R.pick([{k:'add',d:1},{k:'add',d:2},{k:'add',d:-1}]);
+      f=x=>x+rule.d;const pool=[];for(let x=1;x<=9;x++){if(f(x)>=1&&f(x)<=10)pool.push(x);}
+      ins=R.sample(pool,3);
+    }else{
+      rule=R.pick([{k:'add',d:R.int(2,9)},{k:'add',d:10},{k:'add',d:-R.int(1,5)},{k:'mul',d:2},{k:'add',d:R.int(1,4)}]);
+      f=rule.k==='mul'?x=>2*x:x=>x+rule.d;
+      const pool=[];for(let x=1;x<=20;x++){if(f(x)>=1&&!(rule.k==='add'&&x===rule.d))pool.push(x);}
+      ins=R.sample(pool,3);
+    }
+    const dotsMode=L==='pre';const show=v=>dotsMode?dots(v,'#7357D4'):numHtml(v);
+    const ans=f(ins[2]);
+    const cand=numCands(R,ans,[ins[2],f(ins[0]),f(ins[1])],1,dotsMode?10:120);
+    const row=(a,b)=>`<div class="pair"><div class="box">${show(a)}</div><span class="arrow">→</span>${b===null?'<div class="box q"><b>?</b></div>':`<div class="box">${show(b)}</div>`}</div>`;
+    const ruleText=rule.k==='mul'?'doubles the number':rule.d>0?`adds ${rule.d}`:`takes away ${-rule.d}`;
+    const base={area:'quant',type:'qAnalogy',prompt:dotsMode?'Each box changes in the same way. What goes in the empty box?':'The number machine changes every number in the same way. What comes out?',
+      stem:`<div class="machine">${row(ins[0],f(ins[0]))}${row(ins[1],f(ins[1]))}${row(ins[2],null)}</div>`,
+      say:dotsMode?'Each box changes in the same way. Count the dots. What goes in the empty box?':`${ins[0]} turns into ${f(ins[0])}. ${ins[1]} turns into ${f(ins[1])}. What does ${ins[2]} turn into?`,
+      why:`The machine ${ruleText}: ${ins[2]} becomes ${ans}.`};
+    const q=assemble(R,base,{html:show(ans),key:'n'+ans,data:ans},cand.map(v=>({html:show(v),key:'n'+v,data:v})),n);
+    if(!q)return null;
+    q.check=opts=>{
+      // Find every simple rule (add d, or double) that fits both examples, then see which options it allows
+      const rules=[];const d=f(ins[0])-ins[0];if(f(ins[1])-ins[1]===d)rules.push(x=>x+d);
+      if(f(ins[0])===2*ins[0]&&f(ins[1])===2*ins[1])rules.push(x=>2*x);
+      const ok=new Set(rules.map(r=>r(ins[2])));
+      return opts.map((o,i)=>ok.has(o.data)?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+
+  /* ===================== NON-VERBAL ===================== */
+  function singles(specs){
+    const out=new Set();
+    ['shape','color','fill','size','count'].forEach(a=>{const c={};specs.forEach(s=>c[s[a]]=(c[s[a]]||0)+1);
+      const ks=Object.keys(c);if(ks.length===2)specs.forEach((s,i)=>{if(c[s[a]]===1)out.add(i);});});
+    return [...out];
+  }
+  function noise(R,attr,n){
+    const v=VALS[attr];if(v.length>=n)return R.sample(v,n);
+    const [a,b]=R.sample(v,2);const arr=n===4?[a,a,b,b]:[a,a,a,b,b];return R.shuffle(arr);
+  }
+  function nOdd(R,L){
+    const n=NOPT[L];
+    const keys=L==='pre'?['shape','color','fill']:['shape','color','fill','size','count'];
+    const key=R.pick(keys);
+    const base=randSpec(R,L);if(L==='x'){base.size=R.pick(VALS.size);base.count=R.pick(VALS.count);}
+    const specs=Array.from({length:n},()=>Object.assign({},base));
+    const rest=keys.filter(k=>k!==key);
+    const nNoise=L==='pre'?(R.chance(0.6)?1:0):R.int(1,2);
+    R.sample(L==='pre'?rest.filter(k=>k!=='fill'):rest,nNoise).forEach(a=>{const v=noise(R,a,n);specs.forEach((s,i)=>s[a]=v[i]);});
+    const [v,w]=R.sample(VALS[key],2);const o=R.int(0,n-1);
+    specs.forEach((s,i)=>s[key]=i===o?w:v);
+    const wordOf={shape:'shape',color:'colour',fill:'filling',size:'size',count:'number of shapes'};
+    return {area:'nonverbal',type:'nOdd',prompt:'Which picture is different from all the others?',say:'Look carefully. Which picture is different from all the others?',
+      stem:'',options:specs.map(s=>figOpt(s)),answer:o,why:`Look at the ${wordOf[key]}. Only this one is different.`,
+      check:opts=>singles(opts.map(x=>x.data))};
+  }
+  function nMatrix(R,L){
+    const n=NOPT[L];
+    const attrs=L==='pre'?['shape','color','fill']:['shape','color','fill','size','count'];
+    const [k,j]=R.sample(attrs,2);
+    const A=randSpec(R,L);if(L==='x'&&R.chance(0.4))A.count=R.pick([1,2]);
+    const v2=R.pick(VALS[k].filter(v=>v!==A[k]));const B=Object.assign({},A,{[k]:v2});
+    const u=R.pick(VALS[j].filter(v=>v!==A[j]));const C=Object.assign({},A,{[j]:u});
+    const D=Object.assign({},C,{[k]:v2});
+    const cands=[C];const v3=VALS[k].filter(v=>v!==A[k]&&v!==v2);if(v3.length)cands.push(Object.assign({},C,{[k]:R.pick(v3)}));
+    cands.push(B,A);
+    R.shuffle(attrs.filter(m=>m!==k&&m!==j)).forEach(m=>cands.push(Object.assign({},D,{[m]:R.pick(VALS[m].filter(x=>x!==D[m]))})));
+    cands.push(Object.assign({},D,{[j]:A[j]===u?R.pick(VALS[j]):R.pick(VALS[j].filter(x=>x!==u))}));
+    const ordered=[cands[0],cands[1],...R.shuffle(cands.slice(2))];
+    const cell=s=>s?`<div class="box">${fig(s)}</div>`:'<div class="box q"><b>?</b></div>';
+    const wordOf={shape:'shape',color:'colour',fill:'filling',size:'size',count:'number of shapes'};
+    const base={area:'nonverbal',type:'nMatrix',prompt:'The top pair changes in a certain way. Which picture makes the bottom pair change the same way?',
+      say:'Look at the top pair. See how the first picture changes into the second. Now make the bottom picture change in the same way. Which one goes in the empty box?',
+      stem:`<div class="matrix">${cell(A)}<span class="arrow">→</span>${cell(B)}${cell(C)}<span class="arrow">→</span>${cell(null)}</div>`,
+      why:`In the top pair only the ${wordOf[k]} changes. Do the same to the bottom picture and keep everything else.`};
+    const q=assemble(R,base,figOpt(D),ordered.map(figOpt),n);
+    if(!q)return null;
+    q.check=opts=>{const nA=norm(A),nB=norm(B),nC=norm(C);
+      const diff=ATTRS.filter(a=>nA[a]!==nB[a]);if(diff.length!==1)return [];
+      const want=fkey(Object.assign({},nC,{[diff[0]]:nB[diff[0]]}));
+      return opts.map((o,i)=>o.key===want?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+  function nPattern(R,L){
+    const n=NOPT[L];
+    const kind=L==='pre'?'repeat':R.pick(['rotate','combo','repeat']);
+    let shown,ans,cands,why,check;
+    const base0=randSpec(R,L);
+    if(kind==='repeat'){
+      const p=L==='pre'?R.pick([2,2,3]):3;const attr=R.pick(['shape','color']);
+      const vals=R.sample(VALS[attr],VALS[attr].length);const per=vals.slice(0,p);
+      const len=L==='pre'?5:R.pick([5,7]);
+      shown=Array.from({length:len},(_,i)=>Object.assign({},base0,{[attr]:per[i%p]}));
+      ans=Object.assign({},base0,{[attr]:per[len%p]});
+      cands=vals.filter(v=>v!==per[len%p]).map(v=>Object.assign({},base0,{[attr]:v}));
+      why=`The pattern repeats every ${p} pictures.`;
+      check=opts=>opts.map((o,i)=>o.key===fkey(shown[len-p])?i:-1).filter(i=>i>=0);
+    }else if(kind==='rotate'){
+      const step=R.pick([45,90,-45,-90]);const a0=R.int(0,7)*45;
+      const spec=Object.assign({},base0,{shape:'arrow',fill:'solid'});
+      shown=[0,1,2,3].map(i=>Object.assign({},spec,{rot:a0+i*step}));
+      ans=Object.assign({},spec,{rot:a0+4*step});
+      cands=R.shuffle([1,2,3,4,5,6,7].map(m=>Object.assign({},spec,{rot:a0+4*step+m*45})));
+      const lastBack=Object.assign({},spec,{rot:a0+3*step});cands.unshift(lastBack);
+      why=`The arrow turns ${Math.abs(step)===45?'an eighth':'a quarter'} of the way round, ${step>0?'clockwise':'anticlockwise'}, each time.`;
+      check=opts=>{const nx=(((norm(shown[3]).rot+(norm(shown[1]).rot-norm(shown[0]).rot))%360)+360)%360;return opts.map((o,i)=>o.data.rot===nx&&o.data.shape==='arrow'?i:-1).filter(i=>i>=0);};
+    }else{
+      const sh=R.sample(VALS.shape,2),co=R.sample(VALS.color,3);
+      shown=[0,1,2,3,4].map(i=>Object.assign({},base0,{shape:sh[i%2],color:co[i%3]}));
+      ans=Object.assign({},base0,{shape:sh[1],color:co[2]});
+      cands=R.shuffle([[0,2],[1,0],[1,1],[0,0],[0,1]].map(([a,b])=>Object.assign({},base0,{shape:sh[a],color:co[b]})));
+      why='The shapes take turns in twos, and the colours take turns in threes.';
+      check=opts=>opts.map((o,i)=>o.data.shape===shown[3].shape&&o.data.color===shown[2].color?i:-1).filter(i=>i>=0);
+    }
+    const base={area:'nonverbal',type:'nPattern',prompt:'What comes next in the pattern?',say:'Look at the pattern. What comes next?',
+      stem:`<div class="strip">${shown.map(s=>`<div class="box">${fig(s)}</div>`).join('')}<div class="box q"><b>?</b></div></div>`,why};
+    const q=assemble(R,base,figOpt(ans),cands.map(figOpt),n);
+    if(!q)return null;q.check=check;return q;
+  }
+
+  /* ===================== SPATIAL ===================== */
+  function sFold(R,L){
+    const n=NOPT[L];const dir=L==='pre'?R.pick(['v','v','h']):R.pick(['v','h']);
+    const nh=L==='pre'?1:R.pick([1,2,2]);
+    const cells=[];for(let a=0;a<4;a++)for(let b=2;b<4;b++)cells.push(dir==='v'?[b,a]:[a,b]);
+    const holes=R.sample(cells,nh);
+    const mir=([c,r])=>dir==='v'?[3-c,r]:[c,3-r];
+    const wrong=([c,r])=>dir==='v'?[c,3-r]:[3-c,r];
+    const shift=([c,r])=>dir==='v'?[c-2,r]:[c,r-2];
+    const correct=holes.concat(holes.map(mir));
+    const cand=[holes,holes.concat(holes.map(wrong)),holes.concat(holes.map(shift)),holes.map(mir)];
+    if(nh===2)cand.push(holes.concat([mir(holes[0])]));
+    for(let t=0;t<12;t++){const h2=R.sample(cells,nh);cand.push(h2.concat(h2.map(mir)));cand.push(holes.concat(R.sample(cells.map(mir),nh)));}
+    const mk=h=>({html:paper(h,'full'),key:hkey(h),data:hkey(h)});
+    const base={area:'spatial',type:'sFold',
+      prompt:`The paper is folded, then ${nh>1?'holes are':'a hole is'} punched. What will it look like when it is opened?`,
+      say:`The paper is folded in half. Then ${nh>1?'two holes are':'a hole is'} punched through it. What will the paper look like when it is opened up?`,
+      stem:`<div class="fold"><div><div class="box">${paper([],dir==='v'?'foldV':'foldH')}</div><div class="step-label">1. Fold</div></div><span class="arrow">→</span><div><div class="box">${paper(holes,dir==='v'?'halfV':'halfH')}</div><div class="step-label">2. Punch</div></div><span class="arrow">→</span><div><div class="box q"><b>?</b></div><div class="step-label">3. Open</div></div></div>`,
+      why:'Each hole goes through both layers, so it appears twice, like a mirror on each side of the fold.'};
+    const q=assemble(R,base,mk(correct),R.shuffle(cand.slice(0,nh===2?5:4)).concat(cand.slice(nh===2?5:4)).map(mk),n);
+    if(!q)return null;
+    q.check=opts=>{const want=hkey(holes.concat(holes.map(([c,r])=>dir==='v'?[3-c,r]:[c,3-r])));return opts.map((o,i)=>o.data===want?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+  function sRotate(R,L){
+    const n=NOPT[L];const idx=R.int(0,PIECES.length-1);
+    const target=protN(PIECES[idx],R.int(0,3));const color=R.pick(['#5FB8E8','#F5A35C','#8FD18B','#C9A5F0','#F48FB1']);
+    const turn=L==='pre'?R.pick([0,1,2]):R.int(1,3);
+    const right=protN(target,turn);
+    const mirr=pmir(target);
+    const others=R.shuffle(PIECES.filter((_,i)=>i!==idx)).map(p=>protN(p,R.int(0,3)));
+    let cands;
+    if(L==='pre')cands=[protN(mirr,R.int(0,3)),...others];
+    else cands=[...R.shuffle([0,1,2,3].map(k=>protN(mirr,k))).slice(0,3),...others];
+    const mk=c=>({html:poly(c,color),key:pkey(c),data:c});
+    const base={area:'spatial',type:'sRotate',
+      prompt:L==='pre'?'Which shape is the same as the one in the box? It might be turned around.':'Which shape is the one in the box, just turned around? It must not be flipped over.',
+      say:L==='pre'?'Look at the shape in the box. Which shape is exactly the same? It might be turned around.':'Look at the shape in the box. Which one is the same shape, just turned around? Be careful, some are flipped over like in a mirror.',
+      stem:`<div class="target"><div class="box">${poly(target,color)}</div></div>`,
+      why:'Turn the shape in your head. The tricky ones are mirror images: they can only be made by flipping the shape over.'};
+    const q=assemble(R,base,mk(right),cands.map(mk),n);
+    if(!q)return null;
+    q.check=opts=>{const ks=rotKeys(target);return opts.map((o,i)=>ks.has(pkey(o.data))?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+
+  /* ===================== TEST ASSEMBLY ===================== */
+  const AREAS=[
+    {id:'verbal',name:'Verbal',kid:'Picture & word puzzles',color:'#E8772A'},
+    {id:'quant',name:'Quantitative',kid:'Number puzzles',color:'#1E9A8A'},
+    {id:'nonverbal',name:'Non-verbal',kid:'Shape puzzles',color:'#7357D4'},
+    {id:'spatial',name:'Spatial',kid:'Turning & folding puzzles',color:'#D3437A'}
+  ];
+  const PLAN={
+    pre:{verbal:[vOdd,vOdd,vBelongs,vAnalogy],quant:[qSeries,qSeries,qAnalogy,qAnalogy],nonverbal:[nOdd,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sRotate,sRotate]},
+    x:{verbal:[vOdd,vOdd,vBelongs,vBelongs,vAnalogy,vAnalogy],quant:[qSeries,qSeries,qSeries,qAnalogy,qAnalogy,qAnalogy],nonverbal:[nOdd,nOdd,nMatrix,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sFold,sRotate,sRotate,sRotate]}
+  };
+  const SECTION_MIN={pre:5,x:7};
+  function verify(q){
+    if(!q||!q.options||q.options.length!==NOPT[q.level])return false;
+    if(!(q.answer>=0&&q.answer<q.options.length))return false;
+    if(!['vOdd','nOdd'].includes(q.type)){const ks=new Set(q.options.map(o=>o.key));if(ks.size!==q.options.length)return false;}
+    const good=q.check(q.options);
+    return good.length===1&&good[0]===q.answer;
+  }
+  function sig(q){return q.type+'#'+(q.stem.replace(/pt\d+/g,''))+'#'+q.options.map(o=>o.key).sort().join(',');}
+  function generate(level,seed){
+    const R=makeR(seed);uid=0;const out=[];const seen=new Set();
+    AREAS.forEach(a=>{
+      PLAN[level][a.id].forEach(gen=>{
+        for(let t=0;t<60;t++){const q=gen(R,level);if(!q)continue;q.level=level;
+          if(!verify(q))continue;const s=sig(q);if(seen.has(s))continue;seen.add(s);out.push(q);return;}
+        throw new Error('Could not make a question: '+gen.name);
+      });
+    });
+    return out;
+  }
+  return {generate,verify,AREAS,PLAN,SECTION_MIN,NOPT};
+})();
+if(typeof module!=='undefined')module.exports=Engine;
+</script>
+
+<script>
+/* ---------- App ---------- */
+(() => {
+const $app=document.getElementById('app');
+const AREAS=Engine.AREAS;
+const AREA_ICON={
+  verbal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  quant:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 8h6M8 5v6M14 8h5M5 17l5-5M10 17l-5-5M14 15h5M14 19h5"/></svg>',
+  nonverbal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><circle cx="7" cy="7" r="3.5"/><rect x="13" y="3.5" width="7" height="7" rx="1"/><path d="M7 13.5l4 7H3zM16.5 13.5l3.5 3.5-3.5 3.5-3.5-3.5z"/></svg>',
+  spatial:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M12 4v16" stroke-dasharray="2 3"/><path d="M15 9a3 3 0 1 1 0 6"/></svg>'
+};
+const ICON={
+  speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  star:c=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${c}" stroke="#C98A00" stroke-width="1.2" stroke-linejoin="round"/></svg>`
+};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const prefs=Object.assign({level:'pre',timed:false,read:true},store.get('lr-prefs',{}));
+let S=null; // current test state
+let tick=null;
+
+function savePrefs(){store.set('lr-prefs',prefs);}
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+
+/* --- speech --- */
+const canSpeak='speechSynthesis' in window;
+function say(text){
+  if(!canSpeak)return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=0.9;u.pitch=1.05;
+    const v=speechSynthesis.getVoices().find(v=>/^en(-|_)GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+    const b=document.querySelector('.speak');if(b)b.classList.add('on');
+    u.onend=u.onerror=()=>{const b=document.querySelector('.speak');if(b)b.classList.remove('on');};
+    speechSynthesis.speak(u);}catch(e){}
+}
+function hush(){if(canSpeak)try{speechSynthesis.cancel();}catch(e){}}
+
+/* --- home --- */
+function home(){
+  stopTick();hush();S=null;
+  const hist=store.get('lr-history',[]);
+  const lv=prefs.level,total=AREAS.length*Engine.PLAN[lv].verbal.length,mins=Engine.SECTION_MIN[lv];
+  $app.innerHTML=`
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#FF6A3D"/><circle cx="16" cy="18" r="6" fill="#fff"/><rect x="26" y="12" width="12" height="12" rx="2" fill="#FFD9CC"/><path d="M10 38l6-10 6 10z" fill="#FFD9CC"/><path d="M32 27l6 6-6 6-6-6z" fill="#fff"/></svg><h1>Little Reasoners</h1></div>
+  <p class="tagline">Thinking puzzles in the style of the CAT4 Pre-A and X levels. Every test is brand new, so there is always another one to try.</p>
+  <div class="home-grid">
+    <section class="card">
+      <div class="section-label">Choose a level</div>
+      <div class="choice-row">
+        <button class="choice" data-level="pre" aria-pressed="${lv==='pre'}"><b>Pre-A</b><span>Gentler. Dots instead of numbers, 4 answer choices, 16 questions.</span></button>
+        <button class="choice" data-level="x" aria-pressed="${lv==='x'}"><b>X</b><span>A step up. Numbers, mirror shapes, 5 answer choices, 24 questions.</span></button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="section-label">Settings</div>
+      <div class="switch"><label for="t-time">Timed mode<span class="hint">${mins} minutes for each of the 4 sections. When time runs out, it moves on to the next section.</span></label><input type="checkbox" class="toggle" id="t-time" ${prefs.timed?'checked':''}></div>
+      <div class="switch"><label for="t-read">Read questions aloud<span class="hint">${canSpeak?'Reads each question out. Tap the speaker to hear it again.':'This browser can’t read aloud, so a grown-up may need to read the questions.'}</span></label><input type="checkbox" class="toggle" id="t-read" ${prefs.read&&canSpeak?'checked':''} ${canSpeak?'':'disabled'}></div>
+    </section>
+    <section class="card">
+      <div class="section-label">What’s in a test (${total} questions)</div>
+      <div class="areas-list">${AREAS.map(a=>`<div class="area-pill"><span class="area-dot" style="background:${a.color}"></span><span><b>${a.name}</b><br><span class="muted small">${a.kid}</span></span></div>`).join('')}</div>
+    </section>
+    <button class="btn primary" id="start" style="font-size:1.3rem;min-height:64px">Start a new ${lv==='pre'?'Pre-A':'X'} test</button>
+    ${hist.length?`<section class="card"><div class="section-label">Recent tests on this device</div><div class="history">${hist.slice(0,6).map(h=>`<div class="hist-row"><b>${h.level==='pre'?'Pre-A':'X'}</b><span class="muted small">${new Date(h.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})} · ${h.timed?'timed':'untimed'}</span><b>${h.score} / ${h.total}</b></div>`).join('')}</div></section>`:''}
+  </div>
+  <p class="disclaimer">These are original practice puzzles written to feel like the CAT4 question types. They are not real CAT4 questions and are not made by or linked to GL Assessment, so the score is for practice only and is not a CAT4 score.</p>`;
+  $app.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{prefs.level=b.dataset.level;savePrefs();home();});
+  $app.querySelector('#t-time').onchange=e=>{prefs.timed=e.target.checked;savePrefs();};
+  const tr=$app.querySelector('#t-read');tr.onchange=e=>{prefs.read=e.target.checked;savePrefs();};
+  $app.querySelector('#start').onclick=()=>startTest(prefs.level,(Math.random()*1e9)>>>0);
+  window.scrollTo(0,0);
+}
+
+/* --- test flow --- */
+function startTest(level,seed){
+  const qs=Engine.generate(level,seed);
+  S={level,seed,qs,ans:new Array(qs.length).fill(null),idx:0,timed:prefs.timed,section:0,secEnds:null,timedOut:new Set(),confirm:false};
+  sectionIntro(0);
+}
+const secRange=sec=>{const per=Engine.PLAN[S.level].verbal.length;return [sec*per,sec*per+per-1];};
+function sectionIntro(sec){
+  stopTick();hush();S.section=sec;S.confirm=false;
+  const a=AREAS[sec];const [lo,hi]=secRange(sec);const mins=Engine.SECTION_MIN[S.level];
+  $app.innerHTML=`<div class="card intro">
+    <div class="muted small" style="font-weight:700">Part ${sec+1} of ${AREAS.length}</div>
+    <div class="big-icon" style="background:${a.color}">${AREA_ICON[a.id]}</div>
+    <h2>${a.kid}</h2>
+    <p class="muted">${hi-lo+1} questions${S.timed?`. You have <b>${mins} minutes</b> for this part. The clock starts when you press the button.`:'. Take your time.'}</p>
+    <button class="btn primary" id="go" style="min-width:220px">${S.timed?'Start the clock':'Let’s go'}</button>
+  </div>`;
+  $app.querySelector('#go').onclick=()=>{S.idx=lo;if(S.timed){S.secEnds=Date.now()+mins*60000;startTick();}question();};
+  if(prefs.read&&canSpeak)say(`Part ${sec+1}. ${a.kid}.`);
+  window.scrollTo(0,0);
+}
+function startTick(){stopTick();tick=setInterval(()=>{const left=(S.secEnds-Date.now())/1000;const t=document.getElementById('timer');
+  if(t){t.textContent='⏱ '+fmt(left);t.classList.toggle('low',left<=60);}
+  if(left<=0){timeUp();}},250);}
+function stopTick(){if(tick){clearInterval(tick);tick=null;}}
+function timeUp(){
+  stopTick();const [lo,hi]=secRange(S.section);for(let i=lo;i<=hi;i++)if(S.ans[i]===null)S.timedOut.add(i);
+  hush();
+  $app.innerHTML=`<div class="card intro"><div class="big-icon" style="background:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></div>
+    <h2>Time’s up for this part!</h2><p class="muted">Well done for trying. Any questions you didn’t reach are marked as unanswered.</p>
+    <button class="btn primary" id="next-sec" style="min-width:220px">${S.section<AREAS.length-1?'Go to the next part':'See my results'}</button></div>`;
+  if(prefs.read&&canSpeak)say('Time is up for this part. Well done for trying!');
+  $app.querySelector('#next-sec').onclick=()=>S.section<AREAS.length-1?sectionIntro(S.section+1):results();
+}
+function tileClass(n){return n===5?'opts n5':'opts';}
+function question(){
+  hush();
+  const q=S.qs[S.idx];const a=AREAS.find(x=>x.id===q.area);const [lo,hi]=secRange(S.section);
+  const total=S.qs.length;const pct=(S.ans.filter(v=>v!==null).length/total)*100;
+  const last=S.idx===hi;
+  $app.innerHTML=`
+  <div class="topbar">
+    <button class="icon-btn" id="quit" aria-label="Stop the test">${ICON.close}</button>
+    <div class="progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <span class="qcount">${S.idx+1} / ${total}</span>
+    ${S.timed?`<span class="timer" id="timer">⏱ ${fmt((S.secEnds-Date.now())/1000)}</span>`:''}
+  </div>
+  ${S.confirm?`<div class="confirm"><p>Stop now and see the results? Questions not done yet will count as unanswered.</p><button class="btn" id="keep">Keep going</button><button class="btn primary" id="end">Stop and see results</button></div>`:''}
+  <section class="card" style="margin-top:${S.confirm?'14px':'0'}">
+    <div class="qhead">
+      <div style="flex:1;min-width:0"><span class="chip" style="background:${a.color}">${a.name}</span><h2 class="prompt">${q.prompt}</h2></div>
+      ${canSpeak?`<button class="icon-btn speak" id="speak" aria-label="Read the question aloud">${ICON.speak}</button>`:''}
+    </div>
+    ${q.stem?`<div class="stem">${q.stem}</div>`:''}
+    <div class="${tileClass(q.options.length)}" role="group" aria-label="Answer choices">
+      ${q.options.map((o,i)=>`<button class="tile" data-i="${i}" aria-pressed="${S.ans[S.idx]===i}" aria-label="Choice ${'ABCDE'[i]}"><span class="letter">${'ABCDE'[i]}</span>${o.html}</button>`).join('')}
+    </div>
+    <div class="bottom">
+      <button class="btn" id="back" ${S.idx===lo?'disabled':''}>Back</button>
+      <button class="btn ${last?'primary':'blue'}" id="next" ${S.ans[S.idx]===null?'disabled':''}>${last?(S.section<AREAS.length-1?'Finish this part':'Finish the test'):'Next'}</button>
+    </div>
+  </section>`;
+  $app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{S.ans[S.idx]=+b.dataset.i;
+    $app.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-pressed',t===b));$app.querySelector('#next').disabled=false;
+    $app.querySelector('.progress i').style.width=(S.ans.filter(v=>v!==null).length/total*100)+'%';});
+  $app.querySelector('#back').onclick=()=>{S.idx--;question();};
+  $app.querySelector('#next').onclick=()=>{if(last)finishSection();else{S.idx++;question();}};
+  $app.querySelector('#quit').onclick=()=>{S.confirm=!S.confirm;question();};
+  if(S.confirm){$app.querySelector('#keep').onclick=()=>{S.confirm=false;question();};$app.querySelector('#end').onclick=()=>{stopTick();results();};}
+  const sp=$app.querySelector('#speak');if(sp)sp.onclick=()=>say(q.say);
+  if(prefs.read&&canSpeak&&!S.confirm)setTimeout(()=>say(q.say),250);
+  window.scrollTo(0,0);
+}
+function finishSection(){
+  const [lo,hi]=secRange(S.section);const skipped=[];for(let i=lo;i<=hi;i++)if(S.ans[i]===null)skipped.push(i);
+  if(skipped.length){S.idx=skipped[0];question();return;}
+  stopTick();
+  if(S.section<AREAS.length-1)sectionIntro(S.section+1);else results();
+}
+
+/* --- results --- */
+function results(){
+  stopTick();hush();
+  const qs=S.qs;const right=qs.filter((q,i)=>S.ans[i]===q.answer).length;const total=qs.length;const pct=right/total;
+  if(!S.saved){const h=store.get('lr-history',[]);h.unshift({at:Date.now(),level:S.level,score:right,total,timed:S.timed});store.set('lr-history',h.slice(0,20));S.saved=true;}
+  const stars=pct>=0.9?3:pct>=0.7?2:pct>=0.5?1:0;
+  const msg=stars===3?'Superstar thinking!':stars===2?'Great work!':stars===1?'Good effort, keep practising!':'Nice try! Every puzzle makes your brain stronger.';
+  const unanswered=S.ans.filter(v=>v===null).length;
+  const R=56,C=2*Math.PI*R;
+  const filter=S.filter||'all';
+  $app.innerHTML=`
+  <section class="card">
+    <div class="score-hero">
+      <svg class="score-ring" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${R}" fill="none" stroke="#E6ECF5" stroke-width="14"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="#1E9A55" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 66 66)"/><text x="66" y="76" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#1B2440">${Math.round(pct*100)}%</text></svg>
+      <div>
+        <div class="stars">${[0,1,2].map(i=>ICON.star(i<stars?'#FFC21A':'#E6ECF5')).join('')}</div>
+        <div class="score-big">${right} out of ${total}</div>
+        <p style="margin:4px 0 0;font-weight:700">${msg}</p>
+        <p class="muted small" style="margin:4px 0 0">${S.level==='pre'?'Pre-A':'X'} level · ${S.timed?'timed':'untimed'}${unanswered?` · ${unanswered} unanswered`:''}</p>
+      </div>
+    </div>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <div class="section-label">Score for each part</div>
+    <div class="area-rows">${AREAS.map(a=>{const idx=qs.map((q,i)=>q.area===a.id?i:-1).filter(i=>i>=0);const r=idx.filter(i=>S.ans[i]===qs[i].answer).length;
+      return `<div class="area-row"><span><b>${a.name}</b> <span class="muted small">${a.kid}</span></span><div class="bar"><i style="width:${r/idx.length*100}%;background:${a.color}"></i></div><b>${r} / ${idx.length}</b></div>`;}).join('')}</div>
+  </section>
+  <div class="row" style="margin-top:16px">
+    <button class="btn primary" id="again" style="flex:1 1 200px">New ${S.level==='pre'?'Pre-A':'X'} test</button>
+    <button class="btn" id="retry" style="flex:1 1 160px">Try the same questions again</button>
+    <button class="btn" id="home" style="flex:1 1 120px">Change level</button>
+  </div>
+  <div class="row spread" style="margin:26px 0 12px">
+    <h2 style="font-size:1.5rem">Check every answer</h2>
+    <div class="filters"><button class="fchip" data-f="all" aria-pressed="${filter==='all'}">All ${total}</button><button class="fchip" data-f="wrong" aria-pressed="${filter==='wrong'}">Wrong or skipped (${total-right})</button></div>
+  </div>
+  <div class="review">${qs.map((q,i)=>reviewCard(q,i)).filter((h,i)=>filter==='all'||S.ans[i]!==qs[i].answer).join('')||'<div class="card" style="text-align:center"><b>Nothing to fix. Every answer was right!</b></div>'}</div>`;
+  $app.querySelector('#again').onclick=()=>startTest(S.level,(Math.random()*1e9)>>>0);
+  $app.querySelector('#retry').onclick=()=>startTest(S.level,S.seed);
+  $app.querySelector('#home').onclick=home;
+  $app.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;const y=window.scrollY;results();window.scrollTo(0,y);});
+  if(!S.filter)window.scrollTo(0,0);
+}
+function reviewCard(q,i){
+  const a=AREAS.find(x=>x.id===q.area);const mine=S.ans[i];const ok=mine===q.answer;
+  const badge=mine===null?`<span class="badge skip">${S.timedOut.has(i)?'Ran out of time':'Not answered'}</span>`:ok?'<span class="badge ok">Right</span>':'<span class="badge no">Wrong</span>';
+  return `<article class="card rv"><div class="rv-head"><h3>Question ${i+1}</h3><span class="chip" style="background:${a.color}">${a.name}</span>${badge}</div>
+    <p class="prompt">${q.prompt}</p>${q.stem?`<div class="stem">${q.stem}</div>`:''}
+    <div class="${tileClass(q.options.length)}">${q.options.map((o,j)=>{
+      const cls=j===q.answer?'correct':(j===mine?'wrong':'');
+      const mark=j===q.answer?`<span class="mark g">${j===mine?'Your pick ✓':'Right answer'}</span>`:j===mine?'<span class="mark r">Your pick</span>':'';
+      return `<div class="tile ${cls}"><span class="letter">${'ABCDE'[j]}</span>${mark}${o.html}</div>`;}).join('')}</div>
+    <p class="why"><b>Why:</b> ${q.why}</p></article>`;
+}
+
+home();
+})();
+</script>
+</body>
+</html>
