@@ -1,10 +1,11 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Original CAT4-style practice puzzles for Pre-A and X levels. Not an official CAT4 test.">
+<meta name="description" content="Original CAT4-style practice puzzles for levels X, Y, Pre-A, A and B. Not an official CAT4 test.">
 <title>Little Reasoners</title>
+<meta name="claude:search" content="A practice site of original thinking puzzles in the style of the CAT4 test, for young children at levels X, Y, Pre-A, A and B. A child picks a level and answers picture, word, number, shape and paper-folding puzzles, with optional timed sections and read-aloud. Results show a score for each area and every answer checked. Bright workbook look with big tap tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
@@ -48,8 +49,10 @@ button:focus-visible,.tile:focus-visible{outline:3px solid var(--pick);outline-o
 .tagline{color:var(--muted);margin:0 0 20px;max-width:60ch}
 .home-grid{display:grid;gap:16px}
 .section-label{font-family:var(--f-display);font-weight:600;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.choice{text-align:left;background:var(--card);border:none;border-radius:18px;padding:16px;box-shadow:0 0 0 2px var(--line) inset;display:flex;flex-direction:column;gap:4px;min-width:0}
+.choice-row{display:grid;grid-template-columns:1fr;gap:10px}
+.level-note{margin:-4px 0 12px;color:var(--muted);font-size:.9rem}
+.choice{text-align:left;background:var(--card);border:none;border-radius:18px;padding:12px 16px;box-shadow:0 0 0 2px var(--line) inset;display:flex;align-items:center;gap:14px;min-width:0}
+.choice b{flex:none;min-width:3.2em}
 .choice b{font-family:var(--f-display);font-size:1.6rem;font-weight:700}
 .choice span{color:var(--muted);font-size:.92rem}
 .choice[aria-pressed="true"]{box-shadow:0 0 0 3px var(--pick) inset;background:var(--pick-soft)}
@@ -93,13 +96,16 @@ button:focus-visible,.tile:focus-visible{outline:3px solid var(--pick);outline-o
 .tile[aria-pressed="true"]{box-shadow:0 0 0 4px var(--pick) inset,0 3px 0 var(--pick);background:var(--pick-soft)}
 .tile .letter{position:absolute;top:6px;left:9px;font-family:var(--f-display);font-weight:600;font-size:.85rem;color:var(--muted)}
 .tile svg.fig,.tile svg.paper,.tile svg.poly,.tile svg.dots{width:80%;height:auto;max-width:100%}
+.word{font-family:var(--f-display);font-weight:600;font-size:clamp(1.05rem,4vw,1.45rem);text-align:center;line-height:1.15;overflow-wrap:anywhere}
+.box .word{font-size:clamp(.78rem,2.6vw,1.05rem)}
 .emo{font-family:var(--f-emoji);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.1}
 .cap{font-size:.82rem;color:var(--muted);font-weight:700;text-align:center;line-height:1.1}
 .num{font-family:var(--f-display);font-weight:600;font-size:clamp(1.8rem,7vw,2.6rem);font-variant-numeric:tabular-nums}
 .bottom{display:flex;gap:12px;justify-content:space-between;margin-top:20px}
 .bottom .btn{flex:1;max-width:220px}
 .confirm{margin-top:14px;padding:14px;border-radius:16px;background:var(--warn-soft);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.confirm p{margin:0;flex:1 1 220px;font-weight:700}
+.confirm p{margin:0;flex:1 1 100%;font-weight:700}
+.confirm .btn{flex:1 1 150px}
 
 /* Stems */
 .strip{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
@@ -195,9 +201,20 @@ const Engine = (() => {
     R.sample=(arr,n)=>R.shuffle(arr).slice(0,n);
     return R;
   }
-  const NOPT={pre:4,x:5};
 
-  /* ----- Pictures for verbal questions ----- */
+  /* ----- Levels, easiest first (the same order as CAT4: X, Y, Pre-A, A, B) ----- */
+  const LEVELS=[
+    {id:'x',  name:'X',    d:1,n:4,per:4,min:5,desc:'The starting level. Dots instead of numbers, pictures, 4 answer choices.'},
+    {id:'y',  name:'Y',    d:2,n:4,per:5,min:6,desc:'Small numbers, more shape changes, turning shapes. 4 answer choices.'},
+    {id:'pre',name:'Pre-A',d:3,n:5,per:6,min:7,desc:'Bigger numbers, turning arrows, mirror shapes. 5 answer choices.'},
+    {id:'a',  name:'A',    d:4,n:5,per:6,min:8,desc:'Word puzzles instead of pictures, harder number rules, double folds.'},
+    {id:'b',  name:'B',    d:5,n:5,per:6,min:8,desc:'The hardest. Two-step number machines, longer patterns, more to spot at once.'}
+  ];
+  const LV={};LEVELS.forEach(l=>LV[l.id]=l);
+  const D=L=>LV[L].d;
+  const NOPT={},SECTION_MIN={};LEVELS.forEach(l=>{NOPT[l.id]=l.n;SECTION_MIN[l.id]=l.min;});
+
+  /* ----- Pictures and words for verbal questions ----- */
   const ITEMS=[];
   function addGroup(family,group,list){list.split(',').forEach(s=>{const [e,name]=s.trim().split(' ');ITEMS.push({e,name:name.replace(/_/g,' '),family,group});});}
   addGroup('animal','land','🐶 dog,🐱 cat,🐮 cow,🐷 pig,🐴 horse,🐘 elephant,🦁 lion,🐰 rabbit,🐵 monkey');
@@ -218,12 +235,15 @@ const Engine = (() => {
   };
   const emoTile=it=>`<span class="emo">${it.e}</span><span class="cap">${it.name}</span>`;
   const emoBox=it=>`<div class="box"><span class="emo">${it.e}</span><span class="cap">${it.name}</span></div>`;
+  const vTile=(it,L)=>D(L)>=4?`<span class="word">${it.name}</span>`:emoTile(it);
+  const vBox=(it,L)=>D(L)>=4?`<div class="box"><span class="word">${it.name}</span></div>`:emoBox(it);
   const listSay=arr=>arr.length<2?arr.join(''):arr.slice(0,-1).join(', ')+', or '+arr[arr.length-1];
 
   /* ----- Shapes for non-verbal questions ----- */
   const COLORS={red:'#E5484D',blue:'#2F6FED',yellow:'#EDB200',green:'#2EA44F',purple:'#8E4EC6'};
   const VALS={shape:['circle','square','triangle','star','diamond','heart'],color:Object.keys(COLORS),fill:['solid','outline','striped'],size:['big','small'],count:[1,2,3]};
   const ATTRS=['shape','color','fill','size','count','rot'];
+  const WORD={shape:'shape',color:'colour',fill:'filling',size:'size',count:'number of shapes'};
   let uid=0;
   const pt=p=>p.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
   function shapeEl(shape,cx,cy,r,a){
@@ -251,7 +271,7 @@ const Engine = (() => {
   const norm=s=>({shape:s.shape,color:s.color,fill:s.fill||'solid',size:s.size||'big',count:s.count||1,rot:(((s.rot||0)%360)+360)%360});
   const fkey=s=>{const n=norm(s);return ATTRS.map(k=>n[k]).join('|');};
   const figOpt=s=>({html:fig(s),key:fkey(s),data:norm(s)});
-  function randSpec(R,L){return {shape:R.pick(VALS.shape),color:R.pick(VALS.color),fill:L==='pre'?R.pick(['solid','solid','outline','striped']):R.pick(VALS.fill),size:'big',count:1,rot:0};}
+  function randSpec(R,L){return {shape:R.pick(VALS.shape),color:R.pick(VALS.color),fill:D(L)<=2?R.pick(['solid','solid','outline','striped']):R.pick(VALS.fill),size:'big',count:1,rot:0};}
 
   /* ----- Dots and numbers ----- */
   function dots(n,color){
@@ -263,19 +283,22 @@ const Engine = (() => {
   const numHtml=n=>`<span class="num">${n}</span>`;
 
   /* ----- Paper folding ----- */
+  const DASHED='<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="#C9D3E3" stroke-width="2" stroke-dasharray="5 5"/>';
   function paper(holes,mode){
     let g='';for(let i=1;i<4;i++){g+=`<line x1="${i*25}" y1="0" x2="${i*25}" y2="100" stroke="#E4EAF3" stroke-width="1"/><line x1="0" y1="${i*25}" x2="100" y2="${i*25}" stroke="#E4EAF3" stroke-width="1"/>`;}
     let rect='<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="#FFF8E1" stroke="#B9A46A" stroke-width="3"/>';
     let extra='';
-    if(mode==='halfV'){rect='<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="#C9D3E3" stroke-width="2" stroke-dasharray="5 5"/><rect x="50" y="1.5" width="48.5" height="97" fill="#FFF1C4" stroke="#B9A46A" stroke-width="3"/>';g='';}
-    if(mode==='halfH'){rect='<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="#C9D3E3" stroke-width="2" stroke-dasharray="5 5"/><rect x="1.5" y="50" width="97" height="48.5" fill="#FFF1C4" stroke="#B9A46A" stroke-width="3"/>';g='';}
+    const halfV=DASHED+'<rect x="50" y="1.5" width="48.5" height="97" fill="#FFF1C4" stroke="#B9A46A" stroke-width="3"/>';
+    if(mode==='halfV'){rect=halfV;g='';}
+    if(mode==='halfH'){rect=DASHED+'<rect x="1.5" y="50" width="97" height="48.5" fill="#FFF1C4" stroke="#B9A46A" stroke-width="3"/>';g='';}
+    if(mode==='halfVfoldH'){rect=halfV;g='';extra='<line x1="50" y1="50" x2="100" y2="50" stroke="#5A6482" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M70 20 Q97 50 70 78" fill="none" stroke="#FF6A3D" stroke-width="4" stroke-linecap="round"/><polygon points="64,82 70,72 77,82" fill="#FF6A3D"/>';}
+    if(mode==='quarter'){rect=DASHED+'<rect x="50" y="50" width="48.5" height="48.5" fill="#FFEAA6" stroke="#B9A46A" stroke-width="3"/>';g='';}
     if(mode==='foldV')extra='<line x1="50" y1="0" x2="50" y2="100" stroke="#5A6482" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M22 40 Q50 8 76 40" fill="none" stroke="#FF6A3D" stroke-width="4" stroke-linecap="round"/><polygon points="80,46 70,40 80,33" fill="#FF6A3D"/>';
     if(mode==='foldH')extra='<line x1="0" y1="50" x2="100" y2="50" stroke="#5A6482" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M60 22 Q92 50 60 76" fill="none" stroke="#FF6A3D" stroke-width="4" stroke-linecap="round"/><polygon points="54,80 60,70 67,80" fill="#FF6A3D"/>';
     const hs=holes.map(([c,r])=>`<circle cx="${12.5+25*c}" cy="${12.5+25*r}" r="7.5" fill="#1B2440"/>`).join('');
     return `<svg viewBox="0 0 100 100" class="paper" aria-hidden="true">${rect}${g}${hs}${extra}</svg>`;
   }
   const hkey=hs=>{const s=[...new Set(hs.map(([c,r])=>c+','+r))];s.sort();return s.join(';');};
-  const hparse=k=>k?k.split(';').map(p=>p.split(',').map(Number)):[];
 
   /* ----- Polyomino shapes (all asymmetric, so a flipped copy is never just a turned copy) ----- */
   const PIECES=[
@@ -313,51 +336,52 @@ const Engine = (() => {
     const c=R.shuffle([ans+1,ans-1,ans+2,ans-2,...extra]).concat(R.shuffle([ans+3,ans-3,ans+4,ans-4,ans+5,ans+10]));
     return c.filter(v=>Number.isInteger(v)&&v>=lo&&v<=hi&&v!==ans);
   }
+  function groupWord(g){return {animal:'animals',land:'land animals',bird:'birds',sea:'sea animals',food:'food you eat',fruit:'fruit',veg:'vegetables',vehicle:'ways to travel',road:'things that drive on roads',air:'things that fly',water:'boats',clothes:'clothes',music:'musical instruments',sky:'things in the sky'}[g]||g;}
+  const groupsBy=gk=>{const g={};ITEMS.forEach(it=>{(g[it[gk]]=g[it[gk]]||[]).push(it);});return g;};
 
   /* ===================== VERBAL ===================== */
   function vOdd(R,L){
-    const n=NOPT[L];const gk=L==='pre'?'family':'group';
-    const groups={};ITEMS.forEach(it=>{(groups[it[gk]]=groups[it[gk]]||[]).push(it);});
-    const names=Object.keys(groups);
+    const n=NOPT[L];const gk=D(L)<=2?'family':'group';const words=D(L)>=4;
+    const groups=groupsBy(gk);const names=Object.keys(groups);
     const main=R.pick(names.filter(g=>groups[g].length>=n-1));
     const oddG=R.pick(names.filter(g=>g!==main));
     const items=R.sample(groups[main],n-1);const odd=R.pick(groups[oddG]);
     const all=R.shuffle([...items,odd]);
-    return {area:'verbal',type:'vOdd',prompt:'Which one does not belong with the others?',
+    return {area:'verbal',type:'vOdd',prompt:words?'Which word does not belong with the others?':'Which one does not belong with the others?',
       say:'Which one does not belong? '+listSay(all.map(i=>i.name))+'.',stem:'',
-      options:all.map(it=>({html:emoTile(it),key:it.e,data:it})),answer:all.indexOf(odd),gk,
+      options:all.map(it=>({html:vTile(it,L),key:it.e,data:it})),answer:all.indexOf(odd),
       why:`The others are all ${groupWord(main)}. The ${odd.name} is not.`,
-      check:opts=>{const c={};opts.forEach(o=>c[o.data[gk]]=(c[o.data[gk]]||0)+1);const ks=Object.keys(c);
-        if(ks.length!==2)return [];return opts.map((o,i)=>c[o.data[gk]]===1?i:-1).filter(i=>i>=0);}};
+      check:opts=>{const c={};opts.forEach(o=>c[o.data[gk]]=(c[o.data[gk]]||0)+1);
+        if(Object.keys(c).length!==2)return [];return opts.map((o,i)=>c[o.data[gk]]===1?i:-1).filter(i=>i>=0);}};
   }
-  function groupWord(g){return {animal:'animals',land:'land animals',bird:'birds',sea:'sea animals',food:'food you eat',fruit:'fruit',veg:'vegetables',vehicle:'ways to travel',road:'things that drive on roads',air:'things that fly',water:'boats',clothes:'clothes',music:'musical instruments',sky:'things in the sky'}[g]||g;}
   function vBelongs(R,L){
-    const n=NOPT[L];const gk=L==='pre'?'family':'group';
-    const groups={};ITEMS.forEach(it=>{(groups[it[gk]]=groups[it[gk]]||[]).push(it);});
+    const n=NOPT[L];const gk=D(L)<=2?'family':'group';const words=D(L)>=4;
+    const groups=groupsBy(gk);
     const g=R.pick(Object.keys(groups).filter(k=>groups[k].length>=4));
     const pickd=R.sample(groups[g],4);const stem=pickd.slice(0,3),right=pickd[3];
     const fam=right.family;
     const otherFams=R.sample([...new Set(ITEMS.map(i=>i.family))].filter(f=>f!==fam),n-1);
     const ds=otherFams.map(f=>R.pick(ITEMS.filter(i=>i.family===f)));
-    const base={area:'verbal',type:'vBelongs',prompt:'These go together. Which one belongs with them?',
-      stem:`<div class="strip"><div class="group-box">${stem.map(emoBox).join('')}</div></div>`,
-      why:`They are all ${groupWord(g)}, and so is the ${right.name}.`,stemData:stem,gk};
-    const q=assemble(R,base,{html:emoTile(right),key:right.e,data:right},ds.map(d=>({html:emoTile(d),key:d.e,data:d})),n);
+    const mk=it=>({html:vTile(it,L),key:it.e,data:it});
+    const base={area:'verbal',type:'vBelongs',prompt:words?'These words go together. Which word belongs with them?':'These go together. Which one belongs with them?',
+      stem:`<div class="strip"><div class="group-box">${stem.map(s=>vBox(s,L)).join('')}</div></div>`,
+      why:`They are all ${groupWord(g)}, and so is the ${right.name}.`};
+    const q=assemble(R,base,mk(right),ds.map(mk),n);
     if(!q)return null;
     q.say=`These go together: ${stem.map(s=>s.name).join(', ')}. Which one belongs with them? `+listSay(q.options.map(o=>o.data.name))+'?';
     q.check=opts=>opts.map((o,i)=>o.data[gk]===g&&!stem.includes(o.data)?i:-1).filter(i=>i>=0);
     return q;
   }
   function vAnalogy(R,L){
-    const n=NOPT[L];const setName=R.pick(Object.keys(PAIRS));const set=PAIRS[setName];
+    const n=NOPT[L];const words=D(L)>=4;const set=PAIRS[R.pick(Object.keys(PAIRS))];
     const [p1,p2]=R.sample(set.list,2);
     const right={e:p2[2],name:p2[3]};
     let cands=R.shuffle(set.list.filter(p=>p!==p2).map(p=>({e:p[2],name:p[3]})));
-    const fill=R.shuffle(ITEMS.filter(i=>set.filler.includes(i.family)));
-    cands=cands.concat(fill);
-    const mk=it=>({html:emoTile(it),key:it.e,data:it});
-    const base={area:'verbal',type:'vAnalogy',prompt:'Which picture finishes the second pair in the same way?',
-      stem:`<div class="strip"><div class="pair">${emoBox({e:p1[0],name:p1[1]})}<span class="arrow">→</span>${emoBox({e:p1[2],name:p1[3]})}</div><div class="pair">${emoBox({e:p2[0],name:p2[1]})}<span class="arrow">→</span><div class="box q"><b>?</b></div></div></div>`,
+    cands=cands.concat(R.shuffle(ITEMS.filter(i=>set.filler.includes(i.family))));
+    const mk=it=>({html:vTile(it,L),key:it.e,data:it});
+    const bx=(e,name)=>vBox({e,name},L);
+    const base={area:'verbal',type:'vAnalogy',prompt:words?'Which word finishes the second pair in the same way?':'Which picture finishes the second pair in the same way?',
+      stem:`<div class="strip"><div class="pair">${bx(p1[0],p1[1])}<span class="arrow">→</span>${bx(p1[2],p1[3])}</div><div class="pair">${bx(p2[0],p2[1])}<span class="arrow">→</span><div class="box q"><b>?</b></div></div></div>`,
       why:`A ${p1[1]} ${set.say} ${p1[3]}, and ${p2[1]} ${set.say} ${p2[3]}.`};
     const q=assemble(R,base,mk(right),cands.map(mk),n);
     if(!q)return null;
@@ -368,61 +392,69 @@ const Engine = (() => {
 
   /* ===================== QUANTITATIVE ===================== */
   function qSeries(R,L){
-    const n=NOPT[L];let rule,terms;
-    if(L==='pre'){
+    const d=D(L),n=NOPT[L];let rule,terms;
+    if(d===1){
       rule=R.pick([{k:'add',d:1},{k:'add',d:1},{k:'add',d:2},{k:'add',d:-1},{k:'add',d:-2}]);
       let s;if(rule.d===1)s=R.int(1,6);else if(rule.d===2)s=R.int(1,2);else if(rule.d===-1)s=R.int(5,10);else s=R.int(9,10);
       terms=[0,1,2,3,4].map(i=>s+i*rule.d);
     }else{
-      rule=R.pick([{k:'add',d:R.pick([2,3,4,5])},{k:'add',d:10},{k:'add',d:-R.pick([2,3,5])},{k:'mul',d:2},{k:'grow'},{k:'add',d:R.pick([2,3])}]);
-      if(rule.k==='add'){let s=rule.d>0?R.int(1,rule.d===10?9:15):R.int(4*(-rule.d)+1,4*(-rule.d)+15);terms=[0,1,2,3,4].map(i=>s+i*rule.d);}
-      else if(rule.k==='mul'){const s=R.int(1,3);terms=[0,1,2,3,4].map(i=>s*2**i);}
-      else{const s=R.int(1,5);terms=[s];for(let i=1;i<5;i++)terms.push(terms[i-1]+i);}
+      const menu=d===2?[{k:'add',d:R.pick([1,2,3])},{k:'add',d:R.pick([2,3])},{k:'add',d:-R.pick([1,2])},{k:'add',d:10}]
+        :d===3?[{k:'add',d:R.pick([2,3,4,5])},{k:'add',d:10},{k:'add',d:-R.pick([2,3,5])},{k:'mul',d:2},{k:'grow'},{k:'add',d:R.pick([2,3])}]
+        :d===4?[{k:'add',d:R.int(4,9)},{k:'add',d:-R.int(3,8)},{k:'add',d:R.pick([11,15,20,25])},{k:'mul',d:2},{k:'grow'},{k:'alt',a:R.int(3,6),b:R.int(1,2)}]
+        :[{k:'add',d:R.int(6,13)},{k:'add',d:-R.int(4,9)},{k:'mul',d:R.pick([2,3])},{k:'grow'},{k:'alt',a:R.int(4,9),b:R.int(1,3)},{k:'alt',a:R.int(5,9),b:R.int(2,4)}];
+      rule=R.pick(menu);
+      if(rule.k==='add'){const big=rule.d>=10;const s=rule.d>0?R.int(1,big?9:(d>=4?20:12)):R.int(4*(-rule.d)+1,4*(-rule.d)+(d===2?8:15));terms=[0,1,2,3,4].map(i=>s+i*rule.d);}
+      else if(rule.k==='mul'){const s=rule.d===2?R.int(1,3):R.int(1,2);terms=[0,1,2,3,4].map(i=>s*rule.d**i);}
+      else if(rule.k==='grow'){const s=R.int(1,d>=4?9:5);terms=[s];for(let i=1;i<5;i++)terms.push(terms[i-1]+i);}
+      else{const s=R.int(1,10);terms=[s];for(let i=1;i<5;i++)terms.push(terms[i-1]+(i%2?rule.a:-rule.b));}
     }
     const ans=terms[4],shown=terms.slice(0,4);
-    const dotsMode=L==='pre';
+    const dotsMode=d===1;
     const show=v=>dotsMode?dots(v):numHtml(v);
-    const cand=numCands(R,ans,[shown[3],shown[2]],1,dotsMode?10:120);
+    const extra=[shown[3],shown[2]];if(rule.k==='alt')extra.push(shown[3]+rule.a);
+    const cand=numCands(R,ans,extra,1,dotsMode?10:400);
+    const why=rule.k==='add'?`Each step ${rule.d>0?'adds':'takes away'} ${Math.abs(rule.d)}`
+      :rule.k==='mul'?(rule.d===2?'Each number is doubled':'Each number is multiplied by 3')
+      :rule.k==='grow'?'The jumps grow by one each time (+1, +2, +3, +4)'
+      :`It goes up ${rule.a}, then down ${rule.b}, again and again`;
     const base={area:'quant',type:'qSeries',prompt:dotsMode?'Count the dots. Which box comes next?':'What number comes next?',
       stem:`<div class="strip">${shown.map(v=>`<div class="box">${show(v)}</div>`).join('')}<div class="box q"><b>?</b></div></div>`,
       say:dotsMode?'Count the dots in each box. Which box comes next?':`Look at the numbers: ${shown.join(', ')}. What number comes next?`,
-      why:rule.k==='add'?`Each step ${rule.d>0?'adds':'takes away'} ${Math.abs(rule.d)}: ${shown.join(', ')}, ${ans}.`:rule.k==='mul'?`Each number is doubled: ${shown.join(', ')}, ${ans}.`:`The jumps grow by one each time (+1, +2, +3, +4): ${shown.join(', ')}, ${ans}.`};
+      why:`${why}: ${shown.join(', ')}, ${ans}.`};
     const q=assemble(R,base,{html:show(ans),key:'n'+ans,data:ans},cand.map(v=>({html:show(v),key:'n'+v,data:v})),n);
     if(!q)return null;
-    q.check=opts=>{const next=rule.k==='add'?shown[3]+rule.d:rule.k==='mul'?shown[3]*2:shown[3]+(shown[3]-shown[2])+1;
-      if(rule.k==='add'&&!shown.every((v,i)=>i===0||v-shown[i-1]===rule.d))return [];
+    q.check=opts=>{let next;
+      if(rule.k==='add'){if(!shown.every((v,i)=>i===0||v-shown[i-1]===rule.d))return [];next=shown[3]+rule.d;}
+      else if(rule.k==='mul')next=shown[3]*rule.d;
+      else if(rule.k==='grow')next=shown[3]+(shown[3]-shown[2])+1;
+      else next=shown[3]+(shown[2]-shown[1]);
       return opts.map((o,i)=>o.data===next?i:-1).filter(i=>i>=0);};
     return q;
   }
   function qAnalogy(R,L){
-    const n=NOPT[L];let rule,f,ins;
-    if(L==='pre'){
-      rule=R.pick([{k:'add',d:1},{k:'add',d:2},{k:'add',d:-1}]);
-      f=x=>x+rule.d;const pool=[];for(let x=1;x<=9;x++){if(f(x)>=1&&f(x)<=10)pool.push(x);}
-      ins=R.sample(pool,3);
-    }else{
-      rule=R.pick([{k:'add',d:R.int(2,9)},{k:'add',d:10},{k:'add',d:-R.int(1,5)},{k:'mul',d:2},{k:'add',d:R.int(1,4)}]);
-      f=rule.k==='mul'?x=>2*x:x=>x+rule.d;
-      const pool=[];for(let x=1;x<=20;x++){if(f(x)>=1&&!(rule.k==='add'&&x===rule.d))pool.push(x);}
-      ins=R.sample(pool,3);
-    }
-    const dotsMode=L==='pre';const show=v=>dotsMode?dots(v,'#7357D4'):numHtml(v);
+    const d=D(L),n=NOPT[L];let a=1,b=0,maxX;
+    if(d===1){b=R.pick([1,2,-1]);maxX=9;}
+    else if(d===2){b=R.pick([1,2,3,4,-1,-2]);maxX=12;}
+    else if(d===3){const t=R.pick(['add','add10','sub','mul','add']);if(t==='mul')a=2;else if(t==='add10')b=10;else if(t==='sub')b=-R.int(1,5);else b=R.int(2,9);maxX=20;}
+    else if(d===4){const t=R.pick(['add','sub','mul2','mul3','mul10']);if(t==='add')b=R.int(5,15);else if(t==='sub')b=-R.int(3,9);else a={mul2:2,mul3:3,mul10:10}[t];maxX=t==='mul10'?9:(t==='add'||t==='sub'?30:12);}
+    else{const t=R.pick(['mul','lin','lin','sub']);if(t==='mul')a=R.pick([3,4,5]);else if(t==='sub')b=-R.int(5,12);else{a=R.pick([2,3]);b=R.pick([1,-1,2]);}maxX=t==='sub'?40:12;}
+    const f=x=>a*x+b;
+    const pool=[];for(let x=1;x<=maxX;x++){const y=f(x);if(y<1||y===x)continue;if(d===1&&y>10)continue;if(a===1&&b>0&&x===b)continue;pool.push(x);}
+    const ins=R.sample(pool,3);
+    const dotsMode=d===1;const show=v=>dotsMode?dots(v,'#7357D4'):numHtml(v);
     const ans=f(ins[2]);
-    const cand=numCands(R,ans,[ins[2],f(ins[0]),f(ins[1])],1,dotsMode?10:120);
-    const row=(a,b)=>`<div class="pair"><div class="box">${show(a)}</div><span class="arrow">→</span>${b===null?'<div class="box q"><b>?</b></div>':`<div class="box">${show(b)}</div>`}</div>`;
-    const ruleText=rule.k==='mul'?'doubles the number':rule.d>0?`adds ${rule.d}`:`takes away ${-rule.d}`;
+    const cand=numCands(R,ans,[ins[2],f(ins[0]),f(ins[1]),a*ins[2],ins[2]+b,ins[2]+f(ins[0])-ins[0]],1,dotsMode?10:600);
+    const row=(x,y)=>`<div class="pair"><div class="box">${show(x)}</div><span class="arrow">→</span>${y===null?'<div class="box q"><b>?</b></div>':`<div class="box">${show(y)}</div>`}</div>`;
+    const ruleText=a===1?(b>0?`adds ${b}`:`takes away ${-b}`):b===0?(a===2?'doubles the number':`multiplies by ${a}`):`multiplies by ${a}, then ${b>0?'adds':'takes away'} ${Math.abs(b)}`;
     const base={area:'quant',type:'qAnalogy',prompt:dotsMode?'Each box changes in the same way. What goes in the empty box?':'The number machine changes every number in the same way. What comes out?',
       stem:`<div class="machine">${row(ins[0],f(ins[0]))}${row(ins[1],f(ins[1]))}${row(ins[2],null)}</div>`,
       say:dotsMode?'Each box changes in the same way. Count the dots. What goes in the empty box?':`${ins[0]} turns into ${f(ins[0])}. ${ins[1]} turns into ${f(ins[1])}. What does ${ins[2]} turn into?`,
       why:`The machine ${ruleText}: ${ins[2]} becomes ${ans}.`};
     const q=assemble(R,base,{html:show(ans),key:'n'+ans,data:ans},cand.map(v=>({html:show(v),key:'n'+v,data:v})),n);
     if(!q)return null;
-    q.check=opts=>{
-      // Find every simple rule (add d, or double) that fits both examples, then see which options it allows
-      const rules=[];const d=f(ins[0])-ins[0];if(f(ins[1])-ins[1]===d)rules.push(x=>x+d);
-      if(f(ins[0])===2*ins[0]&&f(ins[1])===2*ins[1])rules.push(x=>2*x);
-      const ok=new Set(rules.map(r=>r(ins[2])));
-      return opts.map((o,i)=>ok.has(o.data)?i:-1).filter(i=>i>=0);};
+    // Two examples fix one straight-line rule (add, multiply, or multiply-then-add); only one option may fit it
+    q.check=opts=>{const x0=ins[0],x1=ins[1],y0=f(x0),y1=f(x1);const aa=(y1-y0)/(x1-x0),bb=y0-aa*x0;const p=aa*ins[2]+bb;
+      return opts.map((o,i)=>Math.abs(o.data-p)<1e-9?i:-1).filter(i=>i>=0);};
     return q;
   }
 
@@ -438,69 +470,71 @@ const Engine = (() => {
     const [a,b]=R.sample(v,2);const arr=n===4?[a,a,b,b]:[a,a,a,b,b];return R.shuffle(arr);
   }
   function nOdd(R,L){
-    const n=NOPT[L];
-    const keys=L==='pre'?['shape','color','fill']:['shape','color','fill','size','count'];
+    const d=D(L),n=NOPT[L];
+    const keys=d<=2?['shape','color','fill']:['shape','color','fill','size','count'];
     const key=R.pick(keys);
-    const base=randSpec(R,L);if(L==='x'){base.size=R.pick(VALS.size);base.count=R.pick(VALS.count);}
+    const base=randSpec(R,L);if(d>=3){base.size=R.pick(VALS.size);base.count=R.pick(VALS.count);}
     const specs=Array.from({length:n},()=>Object.assign({},base));
-    const rest=keys.filter(k=>k!==key);
-    const nNoise=L==='pre'?(R.chance(0.6)?1:0):R.int(1,2);
-    R.sample(L==='pre'?rest.filter(k=>k!=='fill'):rest,nNoise).forEach(a=>{const v=noise(R,a,n);specs.forEach((s,i)=>s[a]=v[i]);});
+    const rest=keys.filter(k=>k!==key);const pool=d<=2?rest.filter(k=>k!=='fill'):rest;
+    const nNoise=Math.min(pool.length,d===1?(R.chance(0.6)?1:0):d===2?1:d===3?R.int(1,2):d===4?2:3);
+    R.sample(pool,nNoise).forEach(a=>{const v=noise(R,a,n);specs.forEach((s,i)=>s[a]=v[i]);});
     const [v,w]=R.sample(VALS[key],2);const o=R.int(0,n-1);
     specs.forEach((s,i)=>s[key]=i===o?w:v);
-    const wordOf={shape:'shape',color:'colour',fill:'filling',size:'size',count:'number of shapes'};
     return {area:'nonverbal',type:'nOdd',prompt:'Which picture is different from all the others?',say:'Look carefully. Which picture is different from all the others?',
-      stem:'',options:specs.map(s=>figOpt(s)),answer:o,why:`Look at the ${wordOf[key]}. Only this one is different.`,
+      stem:'',options:specs.map(s=>figOpt(s)),answer:o,why:`Look at the ${WORD[key]}. Only this one is different.`,
       check:opts=>singles(opts.map(x=>x.data))};
   }
   function nMatrix(R,L){
-    const n=NOPT[L];
-    const attrs=L==='pre'?['shape','color','fill']:['shape','color','fill','size','count'];
-    const [k,j]=R.sample(attrs,2);
-    const A=randSpec(R,L);if(L==='x'&&R.chance(0.4))A.count=R.pick([1,2]);
-    const v2=R.pick(VALS[k].filter(v=>v!==A[k]));const B=Object.assign({},A,{[k]:v2});
+    const d=D(L),n=NOPT[L];
+    const attrs=d<=2?['shape','color','fill']:['shape','color','fill','size','count'];
+    const nch=d<=3?1:d===4?(R.chance(0.5)?2:1):2;
+    const ks=R.sample(attrs,nch+1);const kk=ks.slice(0,nch),j=ks[nch];
+    const A=randSpec(R,L);if(d>=3&&R.chance(0.4))A.count=R.pick([1,2]);
+    const B=Object.assign({},A);kk.forEach(k=>B[k]=R.pick(VALS[k].filter(v=>v!==A[k])));
     const u=R.pick(VALS[j].filter(v=>v!==A[j]));const C=Object.assign({},A,{[j]:u});
-    const D=Object.assign({},C,{[k]:v2});
-    const cands=[C];const v3=VALS[k].filter(v=>v!==A[k]&&v!==v2);if(v3.length)cands.push(Object.assign({},C,{[k]:R.pick(v3)}));
-    cands.push(B,A);
-    R.shuffle(attrs.filter(m=>m!==k&&m!==j)).forEach(m=>cands.push(Object.assign({},D,{[m]:R.pick(VALS[m].filter(x=>x!==D[m]))})));
-    cands.push(Object.assign({},D,{[j]:A[j]===u?R.pick(VALS[j]):R.pick(VALS[j].filter(x=>x!==u))}));
-    const ordered=[cands[0],cands[1],...R.shuffle(cands.slice(2))];
+    const Dn=Object.assign({},C);kk.forEach(k=>Dn[k]=B[k]);
+    const near=[C];
+    if(nch===2)kk.forEach(k=>near.push(Object.assign({},C,{[k]:B[k]})));
+    kk.forEach(k=>{const v3=VALS[k].filter(v=>v!==A[k]&&v!==B[k]);if(v3.length)near.push(Object.assign({},Dn,{[k]:R.pick(v3)}));});
+    const far=[B,A];
+    R.shuffle(attrs.filter(m=>!kk.includes(m)&&m!==j)).forEach(m=>far.push(Object.assign({},Dn,{[m]:R.pick(VALS[m].filter(x=>x!==Dn[m]))})));
+    far.push(Object.assign({},Dn,{[j]:R.pick(VALS[j].filter(x=>x!==u))}));
+    const ordered=[...near.slice(0,2),...R.shuffle([...near.slice(2),...far])];
     const cell=s=>s?`<div class="box">${fig(s)}</div>`:'<div class="box q"><b>?</b></div>';
-    const wordOf={shape:'shape',color:'colour',fill:'filling',size:'size',count:'number of shapes'};
+    const what=kk.map(k=>WORD[k]).join(' and the ');
     const base={area:'nonverbal',type:'nMatrix',prompt:'The top pair changes in a certain way. Which picture makes the bottom pair change the same way?',
       say:'Look at the top pair. See how the first picture changes into the second. Now make the bottom picture change in the same way. Which one goes in the empty box?',
       stem:`<div class="matrix">${cell(A)}<span class="arrow">→</span>${cell(B)}${cell(C)}<span class="arrow">→</span>${cell(null)}</div>`,
-      why:`In the top pair only the ${wordOf[k]} changes. Do the same to the bottom picture and keep everything else.`};
-    const q=assemble(R,base,figOpt(D),ordered.map(figOpt),n);
+      why:`In the top pair the ${what} ${nch>1?'change':'changes'}. Do the same to the bottom picture and keep everything else.`};
+    const q=assemble(R,base,figOpt(Dn),ordered.map(figOpt),n);
     if(!q)return null;
     q.check=opts=>{const nA=norm(A),nB=norm(B),nC=norm(C);
-      const diff=ATTRS.filter(a=>nA[a]!==nB[a]);if(diff.length!==1)return [];
-      const want=fkey(Object.assign({},nC,{[diff[0]]:nB[diff[0]]}));
-      return opts.map((o,i)=>o.key===want?i:-1).filter(i=>i>=0);};
+      const diff=ATTRS.filter(a=>nA[a]!==nB[a]);if(!diff.length)return [];
+      const want=Object.assign({},nC);diff.forEach(a=>want[a]=nB[a]);const wk=fkey(want);
+      return opts.map((o,i)=>o.key===wk?i:-1).filter(i=>i>=0);};
     return q;
   }
   function nPattern(R,L){
-    const n=NOPT[L];
-    const kind=L==='pre'?'repeat':R.pick(['rotate','combo','repeat']);
+    const d=D(L),n=NOPT[L];
+    const kind=d===1?'repeat':d===2?R.pick(['repeat','repeat','rotate']):R.pick(['rotate','combo','repeat']);
     let shown,ans,cands,why,check;
     const base0=randSpec(R,L);
     if(kind==='repeat'){
-      const p=L==='pre'?R.pick([2,2,3]):3;const attr=R.pick(['shape','color']);
+      const p=d===1?R.pick([2,2,3]):d>=4?R.pick([3,4]):3;const attr=R.pick(['shape','color']);
       const vals=R.sample(VALS[attr],VALS[attr].length);const per=vals.slice(0,p);
-      const len=L==='pre'?5:R.pick([5,7]);
+      const len=d===1?5:R.pick([5,7]);
       shown=Array.from({length:len},(_,i)=>Object.assign({},base0,{[attr]:per[i%p]}));
       ans=Object.assign({},base0,{[attr]:per[len%p]});
       cands=vals.filter(v=>v!==per[len%p]).map(v=>Object.assign({},base0,{[attr]:v}));
       why=`The pattern repeats every ${p} pictures.`;
       check=opts=>opts.map((o,i)=>o.key===fkey(shown[len-p])?i:-1).filter(i=>i>=0);
     }else if(kind==='rotate'){
-      const step=R.pick([45,90,-45,-90]);const a0=R.int(0,7)*45;
+      const step=R.pick(d===2?[90,-90]:[45,90,-45,-90]);const a0=R.int(0,7)*45;
       const spec=Object.assign({},base0,{shape:'arrow',fill:'solid'});
       shown=[0,1,2,3].map(i=>Object.assign({},spec,{rot:a0+i*step}));
       ans=Object.assign({},spec,{rot:a0+4*step});
       cands=R.shuffle([1,2,3,4,5,6,7].map(m=>Object.assign({},spec,{rot:a0+4*step+m*45})));
-      const lastBack=Object.assign({},spec,{rot:a0+3*step});cands.unshift(lastBack);
+      cands.unshift(Object.assign({},spec,{rot:a0+3*step}));
       why=`The arrow turns ${Math.abs(step)===45?'an eighth':'a quarter'} of the way round, ${step>0?'clockwise':'anticlockwise'}, each time.`;
       check=opts=>{const nx=(((norm(shown[3]).rot+(norm(shown[1]).rot-norm(shown[0]).rot))%360)+360)%360;return opts.map((o,i)=>o.data.rot===nx&&o.data.shape==='arrow'?i:-1).filter(i=>i>=0);};
     }else{
@@ -519,42 +553,61 @@ const Engine = (() => {
 
   /* ===================== SPATIAL ===================== */
   function sFold(R,L){
-    const n=NOPT[L];const dir=L==='pre'?R.pick(['v','v','h']):R.pick(['v','h']);
-    const nh=L==='pre'?1:R.pick([1,2,2]);
-    const cells=[];for(let a=0;a<4;a++)for(let b=2;b<4;b++)cells.push(dir==='v'?[b,a]:[a,b]);
-    const holes=R.sample(cells,nh);
-    const mir=([c,r])=>dir==='v'?[3-c,r]:[c,3-r];
-    const wrong=([c,r])=>dir==='v'?[c,3-r]:[3-c,r];
-    const shift=([c,r])=>dir==='v'?[c-2,r]:[c,r-2];
-    const correct=holes.concat(holes.map(mir));
-    const cand=[holes,holes.concat(holes.map(wrong)),holes.concat(holes.map(shift)),holes.map(mir)];
-    if(nh===2)cand.push(holes.concat([mir(holes[0])]));
-    for(let t=0;t<12;t++){const h2=R.sample(cells,nh);cand.push(h2.concat(h2.map(mir)));cand.push(holes.concat(R.sample(cells.map(mir),nh)));}
+    const d=D(L),n=NOPT[L];
+    const dir=d===1?R.pick(['v','v','h']):d<=3?R.pick(['v','h']):d===4?R.pick(['v','h','q']):R.pick(['v','h','q','q']);
+    const nh=d===1?1:d===2?R.pick([1,1,2]):dir==='q'?R.pick([1,2]):d===3?R.pick([1,2,2]):2;
+    const mv=([c,r])=>[3-c,r],mh=([c,r])=>[c,3-r],mb=([c,r])=>[3-c,3-r];
     const mk=h=>({html:paper(h,'full'),key:hkey(h),data:hkey(h)});
-    const base={area:'spatial',type:'sFold',
-      prompt:`The paper is folded, then ${nh>1?'holes are':'a hole is'} punched. What will it look like when it is opened?`,
-      say:`The paper is folded in half. Then ${nh>1?'two holes are':'a hole is'} punched through it. What will the paper look like when it is opened up?`,
-      stem:`<div class="fold"><div><div class="box">${paper([],dir==='v'?'foldV':'foldH')}</div><div class="step-label">1. Fold</div></div><span class="arrow">→</span><div><div class="box">${paper(holes,dir==='v'?'halfV':'halfH')}</div><div class="step-label">2. Punch</div></div><span class="arrow">→</span><div><div class="box q"><b>?</b></div><div class="step-label">3. Open</div></div></div>`,
-      why:'Each hole goes through both layers, so it appears twice, like a mirror on each side of the fold.'};
-    const q=assemble(R,base,mk(correct),R.shuffle(cand.slice(0,nh===2?5:4)).concat(cand.slice(nh===2?5:4)).map(mk),n);
+    let holes,correct,cand,stem,prompt,say,why,want;
+    if(dir==='q'){
+      const cells=[[2,2],[3,2],[2,3],[3,3]];
+      holes=R.sample(cells,nh);
+      want=h=>h.concat(h.map(mv),h.map(mh),h.map(mb));
+      correct=want(holes);
+      cand=R.shuffle([holes.concat(holes.map(mv)),holes.concat(holes.map(mh)),holes.concat(holes.map(mv),holes.map(mh)),holes.concat(holes.map(mb))]);
+      cand.push(holes);
+      for(let t=0;t<12;t++){const h2=R.sample(cells,nh);cand.push(want(h2));cand.push(holes.concat(R.sample(cells.map(mv),nh)));}
+      const step=(m,h,label)=>`<div><div class="box">${paper(h,m)}</div><div class="step-label">${label}</div></div>`;
+      stem=`<div class="fold">${step('foldV',[],'1. Fold')}<span class="arrow">→</span>${step('halfVfoldH',[],'2. Fold again')}<span class="arrow">→</span>${step('quarter',holes,'3. Punch')}<span class="arrow">→</span><div><div class="box q"><b>?</b></div><div class="step-label">4. Open</div></div></div>`;
+      prompt=`The paper is folded twice, then ${nh>1?'holes are':'a hole is'} punched. What will it look like when it is opened?`;
+      say=`The paper is folded in half, and then in half again. Then ${nh>1?'two holes are':'a hole is'} punched through it. What will the paper look like when it is opened up?`;
+      why='The paper has four layers, so each hole appears four times, mirrored across both folds.';
+    }else{
+      const cells=[];for(let a=0;a<4;a++)for(let b=2;b<4;b++)cells.push(dir==='v'?[b,a]:[a,b]);
+      holes=R.sample(cells,nh);
+      const mir=dir==='v'?mv:mh;
+      const wrong=dir==='v'?mh:mv;
+      const shift=([c,r])=>dir==='v'?[c-2,r]:[c,r-2];
+      want=h=>h.concat(h.map(mir));
+      correct=want(holes);
+      cand=[holes,holes.concat(holes.map(wrong)),holes.concat(holes.map(shift)),holes.map(mir)];
+      if(nh===2)cand.push(holes.concat([mir(holes[0])]));
+      const k=cand.length;cand=R.shuffle(cand);
+      for(let t=0;t<12;t++){const h2=R.sample(cells,nh);cand.push(want(h2));cand.push(holes.concat(R.sample(cells.map(mir),nh)));}
+      stem=`<div class="fold"><div><div class="box">${paper([],dir==='v'?'foldV':'foldH')}</div><div class="step-label">1. Fold</div></div><span class="arrow">→</span><div><div class="box">${paper(holes,dir==='v'?'halfV':'halfH')}</div><div class="step-label">2. Punch</div></div><span class="arrow">→</span><div><div class="box q"><b>?</b></div><div class="step-label">3. Open</div></div></div>`;
+      prompt=`The paper is folded, then ${nh>1?'holes are':'a hole is'} punched. What will it look like when it is opened?`;
+      say=`The paper is folded in half. Then ${nh>1?'two holes are':'a hole is'} punched through it. What will the paper look like when it is opened up?`;
+      why='Each hole goes through both layers, so it appears twice, like a mirror on each side of the fold.';
+    }
+    const base={area:'spatial',type:'sFold',prompt,say,stem,why};
+    const q=assemble(R,base,mk(correct),cand.map(mk),n);
     if(!q)return null;
-    q.check=opts=>{const want=hkey(holes.concat(holes.map(([c,r])=>dir==='v'?[3-c,r]:[c,3-r])));return opts.map((o,i)=>o.data===want?i:-1).filter(i=>i>=0);};
+    q.check=opts=>{const w=hkey(want(holes));return opts.map((o,i)=>o.data===w?i:-1).filter(i=>i>=0);};
     return q;
   }
   function sRotate(R,L){
-    const n=NOPT[L];const idx=R.int(0,PIECES.length-1);
+    const d=D(L),n=NOPT[L];const idx=R.int(0,PIECES.length-1);
     const target=protN(PIECES[idx],R.int(0,3));const color=R.pick(['#5FB8E8','#F5A35C','#8FD18B','#C9A5F0','#F48FB1']);
-    const turn=L==='pre'?R.pick([0,1,2]):R.int(1,3);
+    const turn=d===1?R.pick([0,1,2]):R.int(1,3);
     const right=protN(target,turn);
     const mirr=pmir(target);
     const others=R.shuffle(PIECES.filter((_,i)=>i!==idx)).map(p=>protN(p,R.int(0,3)));
-    let cands;
-    if(L==='pre')cands=[protN(mirr,R.int(0,3)),...others];
-    else cands=[...R.shuffle([0,1,2,3].map(k=>protN(mirr,k))).slice(0,3),...others];
+    const mirrors=R.shuffle([0,1,2,3].map(k=>protN(mirr,k)));
+    const cands=[...mirrors.slice(0,d===1?1:d===2?2:3),...others];
     const mk=c=>({html:poly(c,color),key:pkey(c),data:c});
     const base={area:'spatial',type:'sRotate',
-      prompt:L==='pre'?'Which shape is the same as the one in the box? It might be turned around.':'Which shape is the one in the box, just turned around? It must not be flipped over.',
-      say:L==='pre'?'Look at the shape in the box. Which shape is exactly the same? It might be turned around.':'Look at the shape in the box. Which one is the same shape, just turned around? Be careful, some are flipped over like in a mirror.',
+      prompt:d===1?'Which shape is the same as the one in the box? It might be turned around.':'Which shape is the one in the box, just turned around? It must not be flipped over.',
+      say:d===1?'Look at the shape in the box. Which shape is exactly the same? It might be turned around.':'Look at the shape in the box. Which one is the same shape, just turned around? Be careful, some are flipped over like in a mirror.',
       stem:`<div class="target"><div class="box">${poly(target,color)}</div></div>`,
       why:'Turn the shape in your head. The tricky ones are mirror images: they can only be made by flipping the shape over.'};
     const q=assemble(R,base,mk(right),cands.map(mk),n);
@@ -570,11 +623,12 @@ const Engine = (() => {
     {id:'nonverbal',name:'Non-verbal',kid:'Shape puzzles',color:'#7357D4'},
     {id:'spatial',name:'Spatial',kid:'Turning & folding puzzles',color:'#D3437A'}
   ];
-  const PLAN={
-    pre:{verbal:[vOdd,vOdd,vBelongs,vAnalogy],quant:[qSeries,qSeries,qAnalogy,qAnalogy],nonverbal:[nOdd,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sRotate,sRotate]},
-    x:{verbal:[vOdd,vOdd,vBelongs,vBelongs,vAnalogy,vAnalogy],quant:[qSeries,qSeries,qSeries,qAnalogy,qAnalogy,qAnalogy],nonverbal:[nOdd,nOdd,nMatrix,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sFold,sRotate,sRotate,sRotate]}
+  const BY_TIER={
+    1:{verbal:[vOdd,vOdd,vBelongs,vAnalogy],quant:[qSeries,qSeries,qAnalogy,qAnalogy],nonverbal:[nOdd,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sRotate,sRotate]},
+    2:{verbal:[vOdd,vOdd,vBelongs,vAnalogy,vAnalogy],quant:[qSeries,qSeries,qSeries,qAnalogy,qAnalogy],nonverbal:[nOdd,nMatrix,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sFold,sRotate,sRotate]},
+    3:{verbal:[vOdd,vOdd,vBelongs,vBelongs,vAnalogy,vAnalogy],quant:[qSeries,qSeries,qSeries,qAnalogy,qAnalogy,qAnalogy],nonverbal:[nOdd,nOdd,nMatrix,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sFold,sRotate,sRotate,sRotate]}
   };
-  const SECTION_MIN={pre:5,x:7};
+  const PLAN={};LEVELS.forEach(l=>PLAN[l.id]=BY_TIER[Math.min(l.d,3)]);
   function verify(q){
     if(!q||!q.options||q.options.length!==NOPT[q.level])return false;
     if(!(q.answer>=0&&q.answer<q.options.length))return false;
@@ -584,6 +638,7 @@ const Engine = (() => {
   }
   function sig(q){return q.type+'#'+(q.stem.replace(/pt\d+/g,''))+'#'+q.options.map(o=>o.key).sort().join(',');}
   function generate(level,seed){
+    if(!LV[level])level='x';
     const R=makeR(seed);uid=0;const out=[];const seen=new Set();
     AREAS.forEach(a=>{
       PLAN[level][a.id].forEach(gen=>{
@@ -594,7 +649,7 @@ const Engine = (() => {
     });
     return out;
   }
-  return {generate,verify,AREAS,PLAN,SECTION_MIN,NOPT};
+  return {generate,verify,AREAS,PLAN,SECTION_MIN,NOPT,LEVELS,LV};
 })();
 if(typeof module!=='undefined')module.exports=Engine;
 </script>
@@ -616,7 +671,9 @@ const ICON={
   star:c=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${c}" stroke="#C98A00" stroke-width="1.2" stroke-linejoin="round"/></svg>`
 };
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-const prefs=Object.assign({level:'pre',timed:false,read:true},store.get('lr-prefs',{}));
+const prefs=Object.assign({level:'x',timed:false,read:true},store.get('lr-prefs',{}));
+if(!Engine.LV[prefs.level])prefs.level='x';
+const lvName=id=>(Engine.LV[id]||{name:id}).name;
 let S=null; // current test state
 let tick=null;
 
@@ -642,14 +699,12 @@ function home(){
   const lv=prefs.level,total=AREAS.length*Engine.PLAN[lv].verbal.length,mins=Engine.SECTION_MIN[lv];
   $app.innerHTML=`
   <div class="brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#FF6A3D"/><circle cx="16" cy="18" r="6" fill="#fff"/><rect x="26" y="12" width="12" height="12" rx="2" fill="#FFD9CC"/><path d="M10 38l6-10 6 10z" fill="#FFD9CC"/><path d="M32 27l6 6-6 6-6-6z" fill="#fff"/></svg><h1>Little Reasoners</h1></div>
-  <p class="tagline">Thinking puzzles in the style of the CAT4 Pre-A and X levels. Every test is brand new, so there is always another one to try.</p>
+  <p class="tagline">Thinking puzzles in the style of CAT4 levels X, Y, Pre-A, A and B. Every test is brand new, so there is always another one to try.</p>
   <div class="home-grid">
     <section class="card">
       <div class="section-label">Choose a level</div>
-      <div class="choice-row">
-        <button class="choice" data-level="pre" aria-pressed="${lv==='pre'}"><b>Pre-A</b><span>Gentler. Dots instead of numbers, 4 answer choices, 16 questions.</span></button>
-        <button class="choice" data-level="x" aria-pressed="${lv==='x'}"><b>X</b><span>A step up. Numbers, mirror shapes, 5 answer choices, 24 questions.</span></button>
-      </div>
+      <p class="level-note">From easiest (X) to hardest (B).</p>
+      <div class="choice-row">${Engine.LEVELS.map(l=>`<button class="choice" data-level="${l.id}" aria-pressed="${lv===l.id}"><b>${l.name}</b><span>${l.desc} ${AREAS.length*Engine.PLAN[l.id].verbal.length} questions.</span></button>`).join('')}</div>
     </section>
     <section class="card">
       <div class="section-label">Settings</div>
@@ -660,8 +715,8 @@ function home(){
       <div class="section-label">What’s in a test (${total} questions)</div>
       <div class="areas-list">${AREAS.map(a=>`<div class="area-pill"><span class="area-dot" style="background:${a.color}"></span><span><b>${a.name}</b><br><span class="muted small">${a.kid}</span></span></div>`).join('')}</div>
     </section>
-    <button class="btn primary" id="start" style="font-size:1.3rem;min-height:64px">Start a new ${lv==='pre'?'Pre-A':'X'} test</button>
-    ${hist.length?`<section class="card"><div class="section-label">Recent tests on this device</div><div class="history">${hist.slice(0,6).map(h=>`<div class="hist-row"><b>${h.level==='pre'?'Pre-A':'X'}</b><span class="muted small">${new Date(h.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})} · ${h.timed?'timed':'untimed'}</span><b>${h.score} / ${h.total}</b></div>`).join('')}</div></section>`:''}
+    <button class="btn primary" id="start" style="font-size:1.3rem;min-height:64px">Start a new ${lvName(lv)} test</button>
+    ${hist.length?`<section class="card"><div class="section-label">Recent tests on this device</div><div class="history">${hist.slice(0,6).map(h=>`<div class="hist-row"><b>${lvName(h.level)}</b><span class="muted small">${new Date(h.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})} · ${h.timed?'timed':'untimed'}</span><b>${h.score} / ${h.total}</b></div>`).join('')}</div></section>`:''}
   </div>
   <p class="disclaimer">These are original practice puzzles written to feel like the CAT4 question types. They are not real CAT4 questions and are not made by or linked to GL Assessment, so the score is for practice only and is not a CAT4 score.</p>`;
   $app.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{prefs.level=b.dataset.level;savePrefs();home();});
@@ -718,7 +773,7 @@ function question(){
     <span class="qcount">${S.idx+1} / ${total}</span>
     ${S.timed?`<span class="timer" id="timer">⏱ ${fmt((S.secEnds-Date.now())/1000)}</span>`:''}
   </div>
-  ${S.confirm?`<div class="confirm"><p>Stop now and see the results? Questions not done yet will count as unanswered.</p><button class="btn" id="keep">Keep going</button><button class="btn primary" id="end">Stop and see results</button></div>`:''}
+  ${S.confirm?`<div class="confirm"><p>Stop this test? You can see the results so far, with unfinished questions marked as unanswered, or go back to the home screen without saving.</p><button class="btn" id="keep">Keep going</button><button class="btn" id="leave">Back to home</button><button class="btn primary" id="end">See results so far</button></div>`:''}
   <section class="card" style="margin-top:${S.confirm?'14px':'0'}">
     <div class="qhead">
       <div style="flex:1;min-width:0"><span class="chip" style="background:${a.color}">${a.name}</span><h2 class="prompt">${q.prompt}</h2></div>
@@ -739,7 +794,7 @@ function question(){
   $app.querySelector('#back').onclick=()=>{S.idx--;question();};
   $app.querySelector('#next').onclick=()=>{if(last)finishSection();else{S.idx++;question();}};
   $app.querySelector('#quit').onclick=()=>{S.confirm=!S.confirm;question();};
-  if(S.confirm){$app.querySelector('#keep').onclick=()=>{S.confirm=false;question();};$app.querySelector('#end').onclick=()=>{stopTick();results();};}
+  if(S.confirm){$app.querySelector('#keep').onclick=()=>{S.confirm=false;question();};$app.querySelector('#end').onclick=()=>{stopTick();results();};$app.querySelector('#leave').onclick=home;}
   const sp=$app.querySelector('#speak');if(sp)sp.onclick=()=>say(q.say);
   if(prefs.read&&canSpeak&&!S.confirm)setTimeout(()=>say(q.say),250);
   window.scrollTo(0,0);
@@ -764,12 +819,12 @@ function results(){
   $app.innerHTML=`
   <section class="card">
     <div class="score-hero">
-      <svg class="score-ring" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${R}" fill="none" stroke="#E6ECF5" stroke-width="14"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="#1E9A55" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 66 66)"/><text x="66" y="76" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#1B2440">${Math.round(pct*100)}%</text></svg>
+      <svg class="score-ring" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="${R}" fill="none" stroke="#E6ECF5" stroke-width="14"/><circle cx="66" cy="66" r="${R}" fill="none" stroke="#1E9A55" stroke-width="14" stroke-linecap="round" stroke-opacity="${pct?1:0}" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 66 66)"/><text x="66" y="76" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="30" fill="#1B2440">${Math.round(pct*100)}%</text></svg>
       <div>
         <div class="stars">${[0,1,2].map(i=>ICON.star(i<stars?'#FFC21A':'#E6ECF5')).join('')}</div>
         <div class="score-big">${right} out of ${total}</div>
         <p style="margin:4px 0 0;font-weight:700">${msg}</p>
-        <p class="muted small" style="margin:4px 0 0">${S.level==='pre'?'Pre-A':'X'} level · ${S.timed?'timed':'untimed'}${unanswered?` · ${unanswered} unanswered`:''}</p>
+        <p class="muted small" style="margin:4px 0 0">${lvName(S.level)} level · ${S.timed?'timed':'untimed'}${unanswered?` · ${unanswered} unanswered`:''}</p>
       </div>
     </div>
   </section>
@@ -778,8 +833,13 @@ function results(){
     <div class="area-rows">${AREAS.map(a=>{const idx=qs.map((q,i)=>q.area===a.id?i:-1).filter(i=>i>=0);const r=idx.filter(i=>S.ans[i]===qs[i].answer).length;
       return `<div class="area-row"><span><b>${a.name}</b> <span class="muted small">${a.kid}</span></span><div class="bar"><i style="width:${r/idx.length*100}%;background:${a.color}"></i></div><b>${r} / ${idx.length}</b></div>`;}).join('')}</div>
   </section>
+  <section class="card" style="margin-top:16px">
+    <div class="section-label">Settings for the next test</div>
+    <div class="switch"><label for="r-time">Timed mode<span class="hint">${Engine.SECTION_MIN[S.level]} minutes for each of the 4 parts.</span></label><input type="checkbox" class="toggle" id="r-time" ${prefs.timed?'checked':''}></div>
+    <div class="switch"><label for="r-read">Read questions aloud<span class="hint">${canSpeak?'Reads each question out.':'This browser can’t read aloud.'}</span></label><input type="checkbox" class="toggle" id="r-read" ${prefs.read&&canSpeak?'checked':''} ${canSpeak?'':'disabled'}></div>
+  </section>
   <div class="row" style="margin-top:16px">
-    <button class="btn primary" id="again" style="flex:1 1 200px">New ${S.level==='pre'?'Pre-A':'X'} test</button>
+    <button class="btn primary" id="again" style="flex:1 1 200px">New ${lvName(S.level)} test</button>
     <button class="btn" id="retry" style="flex:1 1 160px">Try the same questions again</button>
     <button class="btn" id="home" style="flex:1 1 120px">Change level</button>
   </div>
@@ -791,6 +851,8 @@ function results(){
   $app.querySelector('#again').onclick=()=>startTest(S.level,(Math.random()*1e9)>>>0);
   $app.querySelector('#retry').onclick=()=>startTest(S.level,S.seed);
   $app.querySelector('#home').onclick=home;
+  $app.querySelector('#r-time').onchange=e=>{prefs.timed=e.target.checked;savePrefs();};
+  $app.querySelector('#r-read').onchange=e=>{prefs.read=e.target.checked;savePrefs();};
   $app.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;const y=window.scrollY;results();window.scrollTo(0,y);});
   if(!S.filter)window.scrollTo(0,0);
 }
