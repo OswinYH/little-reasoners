@@ -6,6 +6,20 @@ Original CAT4-style practice puzzles for young children, at levels X, Y, Pre-A, 
 
 ## Levels (easiest first, the same order as CAT4)
 
+The home page shows a level guide taken from GL Assessment's own CAT4 level table (checked 19 Dec 2026):
+
+| Level | UK year | US grade | GL age range |
+|---|---|---|---|
+| X | Year 2 | 1st | 6:00–7:11 |
+| Y | Year 3 | UK only (paper) | 7:01–8:11 |
+| Pre-A | Year 3 | 2nd | 6:06–8:11 |
+| A | Year 4 | 3rd | 7:06–9:11 |
+| B | Year 5 | 4th | 8:06–10:11 |
+
+Y and Pre-A are both Year 3 tests: UK schools may use either, and schools outside the UK use Pre-A. Source: https://support.gl-assessment.co.uk/knowledge-base/assessments/cat4-support/before-the-test/choosing-a-test-type-and-level-uk
+
+What each level contains on this site:
+
 | Level | Questions | Choices | Minutes per part (timed mode) | What changes |
 |---|---|---|---|---|
 | X | 16 | 4 | 5 | Dots instead of numbers, pictures, single folds |

@@ -51,6 +51,15 @@ button:focus-visible,.tile:focus-visible{outline:3px solid var(--pick);outline-o
 .section-label{font-family:var(--f-display);font-weight:600;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .choice-row{display:grid;grid-template-columns:1fr;gap:10px}
 .level-note{margin:-4px 0 12px;color:var(--muted);font-size:.9rem}
+.lvl-wrap{overflow-x:auto;margin:0 0 8px}
+.lvl-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+.lvl-table th{text-align:left;font-weight:700;color:var(--muted);font-size:.82rem;padding:6px 8px;border-bottom:1.5px solid var(--line)}
+.lvl-table td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.lvl-table td:first-child{font-family:var(--f-display);font-weight:600;font-size:1.05rem}
+.lvl-table tr.on td{background:var(--pick-soft)}
+.lvl-table tr.on td:first-child{color:var(--pick)}
+.lvl-foot{font-size:.85rem;color:var(--muted);margin:0 0 16px;max-width:65ch}
+.choice .yr{display:block;font-weight:800;color:var(--ink);font-size:.85rem;margin-bottom:2px}
 .choice{text-align:left;background:var(--card);border:none;border-radius:18px;padding:12px 16px;box-shadow:0 0 0 2px var(--line) inset;display:flex;align-items:center;gap:14px;min-width:0}
 .choice b{flex:none;min-width:3.2em}
 .choice b{font-family:var(--f-display);font-size:1.6rem;font-weight:700}
@@ -173,6 +182,7 @@ button:focus-visible,.tile:focus-visible{outline:3px solid var(--pick);outline-o
   .rv .opts.n5 .tile{flex-basis:calc(33.333% - 8px)}
   .prompt{font-size:1.2rem}
   .choice-row{grid-template-columns:1fr}
+  .choice b{font-size:1.3rem;min-width:2.9em}
   .areas-list{grid-template-columns:1fr}
   .score-hero{grid-template-columns:1fr;justify-items:center;text-align:center}
   .area-row{grid-template-columns:minmax(0,1fr) auto}
@@ -204,11 +214,11 @@ const Engine = (() => {
 
   /* ----- Levels, easiest first (the same order as CAT4: X, Y, Pre-A, A, B) ----- */
   const LEVELS=[
-    {id:'x',  name:'X',    d:1,n:4,per:4,min:5,desc:'The starting level. Dots instead of numbers, pictures, 4 answer choices.'},
-    {id:'y',  name:'Y',    d:2,n:4,per:5,min:6,desc:'Small numbers, more shape changes, turning shapes. 4 answer choices.'},
-    {id:'pre',name:'Pre-A',d:3,n:5,per:6,min:7,desc:'Bigger numbers, turning arrows, mirror shapes. 5 answer choices.'},
-    {id:'a',  name:'A',    d:4,n:5,per:6,min:8,desc:'Word puzzles instead of pictures, harder number rules, double folds.'},
-    {id:'b',  name:'B',    d:5,n:5,per:6,min:8,desc:'The hardest. Two-step number machines, longer patterns, more to spot at once.'}
+    {id:'x',  name:'X',    d:1,n:4,per:4,min:5,uk:'Year 2',us:'1st',age:'6:00–7:11',desc:'The starting level. Dots instead of numbers, pictures, 4 answer choices.'},
+    {id:'y',  name:'Y',    d:2,n:4,per:5,min:6,uk:'Year 3',us:'UK only',age:'7:01–8:11',desc:'Small numbers, more shape changes, turning shapes. 4 answer choices.'},
+    {id:'pre',name:'Pre-A',d:3,n:5,per:6,min:7,uk:'Year 3',us:'2nd',age:'6:06–8:11',desc:'Bigger numbers, turning arrows, mirror shapes. 5 answer choices.'},
+    {id:'a',  name:'A',    d:4,n:5,per:6,min:8,uk:'Year 4',us:'3rd',age:'7:06–9:11',desc:'Word puzzles instead of pictures, harder number rules, double folds.'},
+    {id:'b',  name:'B',    d:5,n:5,per:6,min:8,uk:'Year 5',us:'4th',age:'8:06–10:11',desc:'The hardest. Two-step number machines, longer patterns, more to spot at once.'}
   ];
   const LV={};LEVELS.forEach(l=>LV[l.id]=l);
   const D=L=>LV[L].d;
@@ -703,8 +713,10 @@ function home(){
   <div class="home-grid">
     <section class="card">
       <div class="section-label">Choose a level</div>
-      <p class="level-note">From easiest (X) to hardest (B).</p>
-      <div class="choice-row">${Engine.LEVELS.map(l=>`<button class="choice" data-level="${l.id}" aria-pressed="${lv===l.id}"><b>${l.name}</b><span>${l.desc} ${AREAS.length*Engine.PLAN[l.id].verbal.length} questions.</span></button>`).join('')}</div>
+      <p class="level-note">Pick the level that matches your child’s school year. The puzzles get harder from X to B.</p>
+      <div class="lvl-wrap"><table class="lvl-table"><thead><tr><th scope="col">Level</th><th scope="col">UK year</th><th scope="col">US grade</th><th scope="col">Age range</th></tr></thead><tbody>${Engine.LEVELS.map(l=>`<tr class="${lv===l.id?'on':''}"><td>${l.name}</td><td>${l.uk}</td><td>${l.us}</td><td>${l.age}</td></tr>`).join('')}</tbody></table></div>
+      <p class="lvl-foot">Ages are in years and months, from GL Assessment’s guide to its real CAT4 levels. The ranges overlap, so go by school year. Y and Pre-A are both Year 3 tests: UK schools may use either, and schools outside the UK use Pre-A.</p>
+      <div class="choice-row">${Engine.LEVELS.map(l=>`<button class="choice" data-level="${l.id}" aria-pressed="${lv===l.id}"><b>${l.name}</b><span><span class="yr">UK ${l.uk}${l.us!=='UK only'?` · US ${l.us} grade`:''}</span>${l.desc} ${AREAS.length*Engine.PLAN[l.id].verbal.length} questions.</span></button>`).join('')}</div>
     </section>
     <section class="card">
       <div class="section-label">Settings</div>
