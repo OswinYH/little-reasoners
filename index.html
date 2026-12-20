@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Original CAT4-style practice puzzles for levels X, Y, Pre-A, A and B. Not an official CAT4 test.">
+<meta name="description" content="Original CAT4-style practice puzzles for levels X, Y, Pre-A, A, B and G. Not an official CAT4 test.">
 <title>Little Reasoners</title>
-<meta name="claude:search" content="A practice site of original thinking puzzles in the style of the CAT4 test, for young children at levels X, Y, Pre-A, A and B. A child picks a level and answers picture, word, number, shape and paper-folding puzzles, with optional timed sections and read-aloud. Results show a score for each area and every answer checked. Bright workbook look with big tap tiles.">
+<meta name="claude:search" content="A practice site of original thinking puzzles in the style of the CAT4 test, for children and teenagers at levels X, Y, Pre-A, A, B and G. A child picks a level and answers picture, word, number, shape and paper-folding puzzles, with optional timed sections and read-aloud. Results show a score for each area and every answer checked. Bright workbook look with big tap tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
@@ -107,6 +107,10 @@ button:focus-visible,.tile:focus-visible{outline:3px solid var(--pick);outline-o
 .tile svg.fig,.tile svg.paper,.tile svg.poly,.tile svg.dots{width:80%;height:auto;max-width:100%}
 .word{font-family:var(--f-display);font-weight:600;font-size:clamp(1.05rem,4vw,1.45rem);text-align:center;line-height:1.15;overflow-wrap:anywhere}
 .box .word{font-size:clamp(.78rem,2.6vw,1.05rem)}
+.word.g{font-size:clamp(.95rem,3.4vw,1.2rem);overflow-wrap:normal;word-break:normal;hyphens:auto}
+.box.wbox{width:auto;min-width:clamp(84px,22vw,140px);aspect-ratio:auto;min-height:60px;padding:8px 12px}
+.box.wbox .word.g{font-size:clamp(.82rem,3vw,1.05rem)}
+.pair{flex-wrap:wrap;justify-content:center}
 .emo{font-family:var(--f-emoji);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.1}
 .cap{font-size:.82rem;color:var(--muted);font-weight:700;text-align:center;line-height:1.1}
 .num{font-family:var(--f-display);font-weight:600;font-size:clamp(1.8rem,7vw,2.6rem);font-variant-numeric:tabular-nums}
@@ -218,7 +222,8 @@ const Engine = (() => {
     {id:'y',  name:'Y',    d:2,n:4,per:5,min:6,uk:'Year 3',us:'UK only',age:'7:01–8:11',desc:'Small numbers, more shape changes, turning shapes. 4 answer choices.'},
     {id:'pre',name:'Pre-A',d:3,n:5,per:6,min:7,uk:'Year 3',us:'2nd',age:'6:06–8:11',desc:'Bigger numbers, turning arrows, mirror shapes. 5 answer choices.'},
     {id:'a',  name:'A',    d:4,n:5,per:6,min:8,uk:'Year 4',us:'3rd',age:'7:06–9:11',desc:'Word puzzles instead of pictures, harder number rules, double folds.'},
-    {id:'b',  name:'B',    d:5,n:5,per:6,min:8,uk:'Year 5',us:'4th',age:'8:06–10:11',desc:'The hardest. Two-step number machines, longer patterns, more to spot at once.'}
+    {id:'b',  name:'B',    d:5,n:5,per:6,min:8,uk:'Year 5',us:'4th',age:'8:06–10:11',desc:'Two-step number machines, longer patterns, more to spot at once.'},
+    {id:'g',  name:'G',    d:6,n:5,per:8,min:10,uk:'Year 11+',us:'10th–11th',age:'14:06–17:00+',desc:'Teen level. Hard vocabulary and word analogies, equation building, number series with two rules, double-rule shape patterns, six-square mirror shapes.'}
   ];
   const LV={};LEVELS.forEach(l=>LV[l.id]=l);
   const D=L=>LV[L].d;
@@ -327,6 +332,12 @@ const Engine = (() => {
   const pmir=c=>pnorm(c.map(([x,y])=>[-x,y]));
   function protN(c,n){let o=pnorm(c);for(let i=0;i<n;i++)o=prot(o);return o;}
   const rotKeys=c=>new Set([0,1,2,3].map(n=>pkey(protN(c,n))));
+  // Six-square shapes for level G, kept only if their mirror image can't be made by turning
+  const PIECES6=[
+    [[0,0],[1,0],[1,1],[1,2],[2,2],[2,3]],[[0,0],[0,1],[1,1],[2,1],[2,2],[3,2]],[[0,0],[1,0],[2,0],[2,1],[2,2],[3,2]],
+    [[1,0],[0,1],[1,1],[2,1],[2,2],[2,3]],[[0,0],[0,1],[0,2],[1,2],[1,3],[2,3]],[[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],
+    [[1,0],[1,1],[0,1],[0,2],[1,2],[2,2]],[[0,0],[1,0],[2,0],[1,1],[1,2],[2,2]],[[0,1],[1,1],[1,0],[2,0],[3,0],[2,1]]
+  ].filter(c=>!rotKeys(c).has(pkey(pmir(c))));
   function poly(cells,color){
     const c=pnorm(cells);const w=Math.max(...c.map(p=>p[0]))+1,h=Math.max(...c.map(p=>p[1]))+1;
     const size=Math.min(84/w,84/h);const ox=50-w*size/2,oy=50-h*size/2;
@@ -526,7 +537,7 @@ const Engine = (() => {
   }
   function nPattern(R,L){
     const d=D(L),n=NOPT[L];
-    const kind=d===1?'repeat':d===2?R.pick(['repeat','repeat','rotate']):R.pick(['rotate','combo','repeat']);
+    const kind=d===1?'repeat':d===2?R.pick(['repeat','repeat','rotate']):d>=6?R.pick(['rotcolor','rotcolor','combo','rotate']):R.pick(['rotate','combo','repeat']);
     let shown,ans,cands,why,check;
     const base0=randSpec(R,L);
     if(kind==='repeat'){
@@ -547,6 +558,14 @@ const Engine = (() => {
       cands.unshift(Object.assign({},spec,{rot:a0+3*step}));
       why=`The arrow turns ${Math.abs(step)===45?'an eighth':'a quarter'} of the way round, ${step>0?'clockwise':'anticlockwise'}, each time.`;
       check=opts=>{const nx=(((norm(shown[3]).rot+(norm(shown[1]).rot-norm(shown[0]).rot))%360)+360)%360;return opts.map((o,i)=>o.data.rot===nx&&o.data.shape==='arrow'?i:-1).filter(i=>i>=0);};
+    }else if(kind==='rotcolor'){
+      const step=R.pick([45,90,-45,-90,135]);const a0=R.int(0,7)*45;const co=R.sample(VALS.color,3);
+      const spec=Object.assign({},base0,{shape:'arrow',fill:'solid'});
+      shown=[0,1,2,3,4].map(i=>Object.assign({},spec,{rot:a0+i*step,color:co[i%3]}));
+      ans=Object.assign({},spec,{rot:a0+5*step,color:co[2]});
+      cands=R.shuffle([Object.assign({},ans,{color:co[0]}),Object.assign({},ans,{color:co[1]}),Object.assign({},ans,{rot:a0+4*step}),Object.assign({},ans,{rot:a0+6*step}),Object.assign({},ans,{rot:a0+5*step+180,color:co[0]}),Object.assign({},ans,{rot:a0+5*step+90})]);
+      why=`Two rules at once: the arrow turns ${Math.abs(step)}° ${step>0?'clockwise':'anticlockwise'} each time, and the colours repeat every 3.`;
+      check=opts=>{const nx=(((norm(shown[4]).rot+(norm(shown[1]).rot-norm(shown[0]).rot))%360)+360)%360;return opts.map((o,i)=>o.data.rot===nx&&o.data.color===shown[2].color?i:-1).filter(i=>i>=0);};
     }else{
       const sh=R.sample(VALS.shape,2),co=R.sample(VALS.color,3);
       shown=[0,1,2,3,4].map(i=>Object.assign({},base0,{shape:sh[i%2],color:co[i%3]}));
@@ -564,8 +583,8 @@ const Engine = (() => {
   /* ===================== SPATIAL ===================== */
   function sFold(R,L){
     const d=D(L),n=NOPT[L];
-    const dir=d===1?R.pick(['v','v','h']):d<=3?R.pick(['v','h']):d===4?R.pick(['v','h','q']):R.pick(['v','h','q','q']);
-    const nh=d===1?1:d===2?R.pick([1,1,2]):dir==='q'?R.pick([1,2]):d===3?R.pick([1,2,2]):2;
+    const dir=d===1?R.pick(['v','v','h']):d<=3?R.pick(['v','h']):d===4?R.pick(['v','h','q']):d===5?R.pick(['v','h','q','q']):R.pick(['v','h','q','q','q']);
+    const nh=d>=6?R.pick([2,3]):d===1?1:d===2?R.pick([1,1,2]):dir==='q'?R.pick([1,2]):d===3?R.pick([1,2,2]):2;
     const mv=([c,r])=>[3-c,r],mh=([c,r])=>[c,3-r],mb=([c,r])=>[3-c,3-r];
     const mk=h=>({html:paper(h,'full'),key:hkey(h),data:hkey(h)});
     let holes,correct,cand,stem,prompt,say,why,want;
@@ -606,12 +625,12 @@ const Engine = (() => {
     return q;
   }
   function sRotate(R,L){
-    const d=D(L),n=NOPT[L];const idx=R.int(0,PIECES.length-1);
-    const target=protN(PIECES[idx],R.int(0,3));const color=R.pick(['#5FB8E8','#F5A35C','#8FD18B','#C9A5F0','#F48FB1']);
+    const d=D(L),n=NOPT[L];const BANK=d>=6?PIECES6:PIECES;const idx=R.int(0,BANK.length-1);
+    const target=protN(BANK[idx],R.int(0,3));const color=R.pick(['#5FB8E8','#F5A35C','#8FD18B','#C9A5F0','#F48FB1']);
     const turn=d===1?R.pick([0,1,2]):R.int(1,3);
     const right=protN(target,turn);
     const mirr=pmir(target);
-    const others=R.shuffle(PIECES.filter((_,i)=>i!==idx)).map(p=>protN(p,R.int(0,3)));
+    const others=R.shuffle(BANK.filter((_,i)=>i!==idx)).map(p=>protN(p,R.int(0,3)));
     const mirrors=R.shuffle([0,1,2,3].map(k=>protN(mirr,k)));
     const cands=[...mirrors.slice(0,d===1?1:d===2?2:3),...others];
     const mk=c=>({html:poly(c,color),key:pkey(c),data:c});
@@ -626,6 +645,144 @@ const Engine = (() => {
     return q;
   }
 
+
+  /* ===================== LEVEL G (teen) ===================== */
+  const WORDSETS={
+    quick:'rapid swift brisk hasty nimble fleet',
+    happy:'elated jubilant cheerful joyful buoyant euphoric',
+    sad:'melancholy sombre dejected forlorn morose despondent',
+    angry:'irate furious livid incensed indignant enraged',
+    brave:'valiant intrepid dauntless plucky heroic fearless',
+    tiny:'minute diminutive minuscule microscopic petite infinitesimal',
+    huge:'vast immense colossal enormous gigantic mammoth',
+    clever:'astute shrewd ingenious canny perceptive erudite',
+    old:'ancient antique archaic venerable antiquated obsolete',
+    talkative:'loquacious garrulous verbose voluble chatty effusive',
+    stubborn:'obstinate intransigent headstrong wilful obdurate inflexible',
+    honest:'candid sincere frank truthful forthright scrupulous',
+    gases:'neon argon krypton xenon helium radon',
+    organs:'liver kidney lung spleen pancreas gallbladder',
+    gauges:'thermometer barometer ammeter odometer seismometer altimeter',
+    planets:'Mercury Venus Jupiter Saturn Neptune Uranus'
+  };
+  const SETWORD={quick:'mean quick',happy:'mean happy',sad:'mean sad',angry:'mean angry',brave:'mean brave',tiny:'mean very small',huge:'mean very big',clever:'mean clever',old:'mean old or out of date',talkative:'mean talkative',stubborn:'mean stubborn',honest:'mean honest',gases:'are noble gases',organs:'are organs in the body',gauges:'are measuring instruments',planets:'are planets'};
+  const WSET={};Object.entries(WORDSETS).forEach(([k,v])=>{WORDSETS[k]=v.split(' ');WORDSETS[k].forEach(w=>{if(WSET[w])throw new Error('word in two sets: '+w);WSET[w]=k;});});
+  const ANALOGIES={
+    creator:{say:'creates a',pairs:[['author','novel'],['composer','symphony'],['architect','building'],['sculptor','statue'],['cartographer','map'],['choreographer','dance']]},
+    young:{say:'has a young one called a',pairs:[['lion','cub'],['goose','gosling'],['horse','foal'],['kangaroo','joey'],['swan','cygnet'],['deer','fawn']]},
+    group:{say:'live in a group called a',pairs:[['wolves','pack'],['bees','swarm'],['lions','pride'],['geese','gaggle'],['crows','murder'],['whales','pod']]},
+    tool:{say:'works with a',pairs:[['surgeon','scalpel'],['astronomer','telescope'],['blacksmith','anvil'],['tailor','needle'],['painter','easel'],['potter','kiln']]},
+    opposite:{say:'is the opposite of',pairs:[['scarce','abundant'],['frugal','extravagant'],['transparent','opaque'],['benevolent','malevolent'],['ascend','descend'],['verbose','concise']]},
+    degree:{say:'becomes much stronger as',pairs:[['breeze','gale'],['drizzle','downpour'],['chuckle','guffaw'],['dislike','loathe'],['tired','exhausted'],['hungry','ravenous']]},
+    study:{say:'is the study of',pairs:[['botany','plants'],['astronomy','stars'],['entomology','insects'],['ornithology','birds'],['cardiology','hearts'],['seismology','earthquakes']]}
+  };
+  (()=>{const all=new Set();Object.values(ANALOGIES).forEach(r=>r.pairs.forEach(([a,b])=>{[a,b].forEach(w=>{if(all.has(w))throw new Error('analogy word twice: '+w);all.add(w);});}));})();
+  const gw=w=>`<span class="word g">${w}</span>`;
+  const gbox=w=>`<div class="box wbox"><span class="word g">${w}</span></div>`;
+  const wopt=w=>({html:gw(w),key:'w:'+w,data:w});
+  function gOdd(R,L){
+    const n=NOPT[L];const sets=Object.keys(WORDSETS);
+    const main=R.pick(sets);const oddS=R.pick(sets.filter(k=>k!==main));
+    const words=R.sample(WORDSETS[main],n-1);const odd=R.pick(WORDSETS[oddS]);
+    const all=R.shuffle([...words,odd]);
+    return {area:'verbal',type:'gOdd',prompt:'Which word does not belong with the others?',say:'Which word does not belong? '+listSay(all)+'.',stem:'',
+      options:all.map(wopt),answer:all.indexOf(odd),why:`The other words all ${SETWORD[main]}. “${odd}” does not.`,
+      check:opts=>{const c={};opts.forEach(o=>c[WSET[o.data]]=(c[WSET[o.data]]||0)+1);if(Object.keys(c).length!==2)return [];return opts.map((o,i)=>c[WSET[o.data]]===1?i:-1).filter(i=>i>=0);}};
+  }
+  function gBelongs(R,L){
+    const n=NOPT[L];const sets=Object.keys(WORDSETS);const S=R.pick(sets);
+    const four=R.sample(WORDSETS[S],4);const stem=four.slice(0,3),right=four[3];
+    const others=R.sample(sets.filter(k=>k!==S),n-1).map(k=>R.pick(WORDSETS[k]));
+    const base={area:'verbal',type:'gBelongs',prompt:'These three words go together. Which word belongs with them?',
+      say:`These words go together: ${stem.join(', ')}. Which word belongs with them?`,
+      stem:`<div class="strip"><div class="group-box">${stem.map(gbox).join('')}</div></div>`,why:`They all ${SETWORD[S]}, and so does “${right}”.`};
+    const q=assemble(R,base,wopt(right),others.map(wopt),n);if(!q)return null;
+    q.check=opts=>opts.map((o,i)=>WSET[o.data]===S&&!stem.includes(o.data)?i:-1).filter(i=>i>=0);return q;
+  }
+  function gAnalogy(R,L){
+    const n=NOPT[L];const rk=R.pick(Object.keys(ANALOGIES));const rel=ANALOGIES[rk];
+    const [p1,p2]=R.sample(rel.pairs,2);
+    const same=R.shuffle(rel.pairs.filter(p=>p!==p1&&p!==p2).map(p=>p[1])).slice(0,2);
+    const other=R.shuffle(Object.keys(ANALOGIES).filter(k=>k!==rk)).map(k=>R.pick(ANALOGIES[k].pairs)[1]);
+    const base={area:'verbal',type:'gAnalogy',prompt:'The first pair of words go together. Which word completes the second pair in the same way?',
+      say:`${p1[0]} goes with ${p1[1]}. ${p2[0]} goes with what?`,
+      stem:`<div class="strip"><div class="pair">${gbox(p1[0])}<span class="arrow">→</span>${gbox(p1[1])}</div><div class="pair">${gbox(p2[0])}<span class="arrow">→</span><div class="box wbox q"><b>?</b></div></div></div>`,
+      why:rk==='opposite'?`“${p1[0]}” is the opposite of “${p1[1]}”, and “${p2[0]}” is the opposite of “${p2[1]}”.`:rk==='degree'?`“${p1[1]}” is a much stronger “${p1[0]}”, and “${p2[1]}” is a much stronger “${p2[0]}”.`:`A ${p1[0]} ${rel.say} ${p1[1]}, and a ${p2[0]} ${rel.say} ${p2[1]}.`};
+    if(rk==='group')base.why=`${p1[0][0].toUpperCase()+p1[0].slice(1)} ${rel.say} ${p1[1]}, and ${p2[0]} ${rel.say} ${p2[1]}.`;
+    if(rk==='study')base.why=`${p1[0][0].toUpperCase()+p1[0].slice(1)} ${rel.say} ${p1[1]}, and ${p2[0]} ${rel.say} ${p2[1]}.`;
+    const q=assemble(R,base,wopt(p2[1]),[...same,...other].map(wopt),n);if(!q)return null;
+    q.check=opts=>opts.map((o,i)=>rel.pairs.some(p=>p[0]===p2[0]&&p[1]===o.data)?i:-1).filter(i=>i>=0);return q;
+  }
+  function gSeries(R,L){
+    const n=NOPT[L];const k=R.pick(['sq','tri','fib','muladd','inter','altop','halve']);let t=[],why;
+    if(k==='sq'){const a=R.int(1,8);t=[0,1,2,3,4].map(i=>(a+i)**2);why='These are square numbers';}
+    else if(k==='tri'){const s=R.int(1,9),d=R.int(1,4),g=R.pick([2,3]);t=[s];for(let i=0;i<4;i++)t.push(t[i]+d+g*i);why=`The gaps grow by ${g} each time`;}
+    else if(k==='fib'){const a=R.int(1,5),b=R.int(a,a+5);t=[a,b];for(let i=2;i<5;i++)t.push(t[i-1]+t[i-2]);why='Each number is the sum of the two before it';}
+    else if(k==='muladd'){const m=R.pick([2,3]),c=m===2?R.pick([1,2,3,-1]):R.pick([-1,-2,1]);const s=R.int(2,5);t=[s];for(let i=0;i<4;i++)t.push(t[i]*m+c);why=`Each number is multiplied by ${m}, then ${c>0?c+' is added':(-c)+' is taken away'}`;}
+    else if(k==='inter'){const a=R.int(1,20),b=R.int(20,60),pp=R.pick([3,4,5,6]),qq=-R.pick([2,3,4,5]);t=[a,b,a+pp,b+qq,a+2*pp];why=`Two series take turns: one goes up by ${pp}, the other goes down by ${-qq}`;}
+    else if(k==='altop'){const c=R.pick([1,2,3,4,5]);const s=R.int(1,6);t=[s];for(let i=0;i<4;i++)t.push(i%2===0?t[i]*2:t[i]+c);why=`It alternates between doubling and adding ${c}`;}
+    else{const s=R.int(3,9)*32;t=[0,1,2,3,4].map(i=>s/2**i);why='Each number is half the one before';}
+    const shown=t.slice(0,4),ans=t[4];
+    const naive=shown[3]+(shown[3]-shown[2]);
+    const cand=numCands(R,ans,[naive,naive+1,shown[3],ans*2],0,2000);
+    const base={area:'quant',type:'gSeries',prompt:'What number comes next in the series?',stem:`<div class="strip">${shown.map(v=>`<div class="box">${numHtml(v)}</div>`).join('')}<div class="box q"><b>?</b></div></div>`,
+      say:`Look at the series: ${shown.join(', ')}. What number comes next?`,why:`${why}: ${shown.join(', ')}, ${ans}.`};
+    const q=assemble(R,base,{html:numHtml(ans),key:'n'+ans,data:ans},cand.map(v=>({html:numHtml(v),key:'n'+v,data:v})),n);if(!q)return null;
+    q.check=opts=>{let nx;const [a,b,c,d]=shown;
+      if(k==='sq')nx=(Math.sqrt(d)+1)**2;else if(k==='tri')nx=d+(d-c)+((d-c)-(c-b));else if(k==='fib')nx=c+d;
+      else if(k==='muladd'){const m=(c-b)/(b-a);nx=d*m+(b-a*m);}else if(k==='inter')nx=c+(c-a);else if(k==='altop')nx=d*2;else nx=d/2;
+      return opts.map((o,i)=>o.data===nx?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+  function gMachine(R,L){
+    const n=NOPT[L];
+    const rules=[{f:x=>x*x,t:'squares the number'},{f:x=>x*x+1,t:'squares the number, then adds 1'},{f:x=>x*x-x,t:'squares the number, then takes the number away again'},
+      {f:x=>2*x+3,t:'doubles the number, then adds 3'},{f:x=>3*x-2,t:'multiplies by 3, then takes away 2'},{f:x=>(x+2)*3,t:'adds 2, then multiplies by 3'},{f:x=>4*x-5,t:'multiplies by 4, then takes away 5'},{f:x=>x*x+2*x,t:'squares the number, then adds double the number'}];
+    const r=R.pick(rules);const ins=R.sample([2,3,4,5,6,7,8,9,10,11,12].filter(x=>r.f(x)>0),4);
+    const ans=r.f(ins[3]);
+    const [x0,x1,x2]=ins;const y0=r.f(x0),y1=r.f(x1),y2=r.f(x2);
+    const a=(y1-y0)/(x1-x0);const linPred=a*ins[3]+(y0-a*x0);
+    const cand=numCands(R,ans,[Math.round(linPred),ins[3]*ins[3],2*ins[3],ans+ins[3]],1,1000);
+    const row=(x,y)=>`<div class="pair"><div class="box">${numHtml(x)}</div><span class="arrow">→</span>${y===null?'<div class="box q"><b>?</b></div>':`<div class="box">${numHtml(y)}</div>`}</div>`;
+    const base={area:'quant',type:'gMachine',prompt:'The machine does the same thing to every number. What comes out?',
+      stem:`<div class="machine">${row(x0,y0)}${row(x1,y1)}${row(x2,y2)}${row(ins[3],null)}</div>`,
+      say:`${x0} becomes ${y0}. ${x1} becomes ${y1}. ${x2} becomes ${y2}. What does ${ins[3]} become?`,why:`The machine ${r.t}: ${ins[3]} becomes ${ans}.`};
+    const q=assemble(R,base,{html:numHtml(ans),key:'n'+ans,data:ans},cand.map(v=>({html:numHtml(v),key:'n'+v,data:v})),n);if(!q)return null;
+    // Every simple family that fits all three examples (straight line, x²+c, k·x², the real rule); only one option may be predicted
+    q.check=opts=>{const P=new Set();const ex=[[x0,y0],[x1,y1],[x2,y2]];const fits=g=>ex.every(([x,y])=>Math.abs(g(x)-y)<1e-9);
+      const aa=(y1-y0)/(x1-x0),bb=y0-aa*x0;if(fits(x=>aa*x+bb))P.add(aa*ins[3]+bb);
+      const c=y0-x0*x0;if(fits(x=>x*x+c))P.add(ins[3]**2+c);const kq=y0/(x0*x0);if(fits(x=>kq*x*x))P.add(kq*ins[3]**2);
+      if(fits(r.f))P.add(r.f(ins[3]));
+      return opts.map((o,i)=>[...P].some(v=>Math.abs(v-o.data)<1e-9)?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+  const OPS={'+':(a,b)=>a+b,'−':(a,b)=>a-b,'×':(a,b)=>a*b,'÷':(a,b)=>b!==0&&a%b===0?a/b:NaN};
+  const PREC={'+':1,'−':1,'×':2,'÷':2};
+  function evalExpr(a,o1,b,o2,c){
+    if(PREC[o2]>PREC[o1]){const r=OPS[o2](b,c);return Number.isNaN(r)?NaN:OPS[o1](a,r);}
+    const l=OPS[o1](a,b);return Number.isNaN(l)?NaN:OPS[o2](l,c);
+  }
+  function perms(a){if(a.length<2)return [a];const out=[];a.forEach((x,i)=>perms(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>out.push([x,...p])));return out;}
+  function makeable(nums,ops){
+    const res=new Map();
+    perms(nums).forEach(([a,b,c])=>perms(ops).forEach(([o1,o2])=>{const v=evalExpr(a,o1,b,o2,c);if(Number.isInteger(v)&&v>=0&&!res.has(v))res.set(v,`${a} ${o1} ${b} ${o2} ${c} = ${v}`);}));
+    return res;
+  }
+  function gEquation(R,L){
+    const n=NOPT[L];const ops=R.sample(['+','−','×','÷'],2);let nums=R.sample([2,3,4,5,6,7,8,9,10,12],3);
+    const S=makeable(nums,ops);if(!S.size)return null;
+    const vals=[...S.keys()];const ans=R.pick(vals);
+    const wrong=[];perms(nums).forEach(([a,b,c])=>perms(ops).forEach(([o1,o2])=>{const l=OPS[o1](a,b);const v=Number.isNaN(l)?NaN:OPS[o2](l,c);if(Number.isInteger(v)&&v>=0&&!S.has(v))wrong.push(v);}));
+    const cand=numCands(R,ans,R.shuffle(wrong),0,500).filter(v=>!S.has(v));
+    const chip=t=>`<div class="box">${numHtml(t)}</div>`;
+    const base={area:'quant',type:'gEquation',prompt:'Use all three numbers and both signs once each to make a sum. Which answer can you make? Remember to multiply and divide before you add and subtract.',
+      say:`Use the numbers ${nums.join(', ')} and the signs ${ops.map(o=>({'+':'plus','−':'minus','×':'times','÷':'divided by'})[o]).join(' and ')}, once each. Which answer can you make?`,
+      stem:`<div class="strip">${nums.map(chip).join('')}<span class="arrow">and</span>${ops.map(chip).join('')}</div>`,why:`${S.get(ans)}. None of the other answers can be made.`};
+    const q=assemble(R,base,{html:numHtml(ans),key:'n'+ans,data:ans},cand.map(v=>({html:numHtml(v),key:'n'+v,data:v})),n);if(!q)return null;
+    q.check=opts=>{const M=makeable(nums,ops);return opts.map((o,i)=>M.has(o.data)?i:-1).filter(i=>i>=0);};
+    return q;
+  }
+
   /* ===================== TEST ASSEMBLY ===================== */
   const AREAS=[
     {id:'verbal',name:'Verbal',kid:'Picture & word puzzles',color:'#E8772A'},
@@ -633,32 +790,36 @@ const Engine = (() => {
     {id:'nonverbal',name:'Non-verbal',kid:'Shape puzzles',color:'#7357D4'},
     {id:'spatial',name:'Spatial',kid:'Turning & folding puzzles',color:'#D3437A'}
   ];
-  const BY_TIER={
-    1:{verbal:[vOdd,vOdd,vBelongs,vAnalogy],quant:[qSeries,qSeries,qAnalogy,qAnalogy],nonverbal:[nOdd,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sRotate,sRotate]},
-    2:{verbal:[vOdd,vOdd,vBelongs,vAnalogy,vAnalogy],quant:[qSeries,qSeries,qSeries,qAnalogy,qAnalogy],nonverbal:[nOdd,nMatrix,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sFold,sRotate,sRotate]},
-    3:{verbal:[vOdd,vOdd,vBelongs,vBelongs,vAnalogy,vAnalogy],quant:[qSeries,qSeries,qSeries,qAnalogy,qAnalogy,qAnalogy],nonverbal:[nOdd,nOdd,nMatrix,nMatrix,nPattern,nPattern],spatial:[sFold,sFold,sFold,sRotate,sRotate,sRotate]}
+  // Question types for each part. Every test has each type at least once; the rest of the part is a random mix, in a random order.
+  const TYPES={
+    std:{verbal:[vOdd,vBelongs,vAnalogy],quant:[qSeries,qAnalogy],nonverbal:[nOdd,nMatrix,nPattern],spatial:[sFold,sRotate]},
+    g:{verbal:[gOdd,gBelongs,gAnalogy],quant:[gSeries,gMachine,gEquation],nonverbal:[nOdd,nMatrix,nPattern],spatial:[sFold,sRotate]}
   };
-  const PLAN={};LEVELS.forEach(l=>PLAN[l.id]=BY_TIER[Math.min(l.d,3)]);
+  const typesFor=L=>D(L)>=6?TYPES.g:TYPES.std;
   function verify(q){
     if(!q||!q.options||q.options.length!==NOPT[q.level])return false;
     if(!(q.answer>=0&&q.answer<q.options.length))return false;
-    if(!['vOdd','nOdd'].includes(q.type)){const ks=new Set(q.options.map(o=>o.key));if(ks.size!==q.options.length)return false;}
+    if(!['vOdd','nOdd','gOdd'].includes(q.type)){const ks=new Set(q.options.map(o=>o.key));if(ks.size!==q.options.length)return false;}
     const good=q.check(q.options);
     return good.length===1&&good[0]===q.answer;
   }
   function sig(q){return q.type+'#'+(q.stem.replace(/pt\d+/g,''))+'#'+q.options.map(o=>o.key).sort().join(',');}
-  function generate(level,seed){
-    if(!LV[level])level='x';
-    const R=makeR(seed);uid=0;const out=[];const seen=new Set();
+  // avoid: signatures of questions this device has seen recently; they are skipped while fresh ones can be found
+  function generate(level,seed,avoid){
+    if(!LV[level])level='x';avoid=avoid||new Set();
+    const R=makeR(seed);uid=0;const out=[];const seen=new Set();const per=LV[level].per;const T=typesFor(level);
     AREAS.forEach(a=>{
-      PLAN[level][a.id].forEach(gen=>{
-        for(let t=0;t<60;t++){const q=gen(R,level);if(!q)continue;q.level=level;
-          if(!verify(q))continue;const s=sig(q);if(seen.has(s))continue;seen.add(s);out.push(q);return;}
+      const types=T[a.id].slice();while(types.length<per)types.push(R.pick(T[a.id]));
+      R.shuffle(types).forEach(gen=>{
+        for(let t=0;t<120;t++){const q=gen(R,level);if(!q)continue;q.level=level;
+          if(!verify(q))continue;const s=sig(q);if(seen.has(s))continue;if(t<60&&avoid.has(s))continue;
+          seen.add(s);q.sig=s;out.push(q);return;}
         throw new Error('Could not make a question: '+gen.name);
       });
     });
     return out;
   }
+  const PLAN={};LEVELS.forEach(l=>{PLAN[l.id]={};AREAS.forEach(a=>PLAN[l.id][a.id]=new Array(l.per).fill(null));});
   return {generate,verify,AREAS,PLAN,SECTION_MIN,NOPT,LEVELS,LV};
 })();
 if(typeof module!=='undefined')module.exports=Engine;
@@ -709,11 +870,11 @@ function home(){
   const lv=prefs.level,total=AREAS.length*Engine.PLAN[lv].verbal.length,mins=Engine.SECTION_MIN[lv];
   $app.innerHTML=`
   <div class="brand"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="#FF6A3D"/><circle cx="16" cy="18" r="6" fill="#fff"/><rect x="26" y="12" width="12" height="12" rx="2" fill="#FFD9CC"/><path d="M10 38l6-10 6 10z" fill="#FFD9CC"/><path d="M32 27l6 6-6 6-6-6z" fill="#fff"/></svg><h1>Little Reasoners</h1></div>
-  <p class="tagline">Thinking puzzles in the style of CAT4 levels X, Y, Pre-A, A and B. Every test is brand new, so there is always another one to try.</p>
+  <p class="tagline">Thinking puzzles in the style of CAT4 levels X, Y, Pre-A, A, B and G. Every test is brand new and avoids questions you’ve seen recently, so there is always another one to try.</p>
   <div class="home-grid">
     <section class="card">
       <div class="section-label">Choose a level</div>
-      <p class="level-note">Pick the level that matches your child’s school year. The puzzles get harder from X to B.</p>
+      <p class="level-note">Pick the level that matches your child’s school year. The puzzles get harder from X to G. Levels C to F aren’t on this site yet.</p>
       <div class="lvl-wrap"><table class="lvl-table"><thead><tr><th scope="col">Level</th><th scope="col">UK year</th><th scope="col">US grade</th><th scope="col">Age range</th></tr></thead><tbody>${Engine.LEVELS.map(l=>`<tr class="${lv===l.id?'on':''}"><td>${l.name}</td><td>${l.uk}</td><td>${l.us}</td><td>${l.age}</td></tr>`).join('')}</tbody></table></div>
       <p class="lvl-foot">Ages are in years and months, from GL Assessment’s guide to its real CAT4 levels. The ranges overlap, so go by school year. Y and Pre-A are both Year 3 tests: UK schools may use either, and schools outside the UK use Pre-A.</p>
       <div class="choice-row">${Engine.LEVELS.map(l=>`<button class="choice" data-level="${l.id}" aria-pressed="${lv===l.id}"><b>${l.name}</b><span><span class="yr">UK ${l.uk}${l.us!=='UK only'?` · US ${l.us} grade`:''}</span>${l.desc} ${AREAS.length*Engine.PLAN[l.id].verbal.length} questions.</span></button>`).join('')}</div>
@@ -739,8 +900,12 @@ function home(){
 }
 
 /* --- test flow --- */
-function startTest(level,seed){
-  const qs=Engine.generate(level,seed);
+// Remember recent questions on this device so a new test doesn't repeat them
+function recentFor(level){const r=store.get('lr-seen',{});return Array.isArray(r[level])?r[level]:[];}
+function remember(level,qs){const r=store.get('lr-seen',{});const list=recentFor(level).concat(qs.map(q=>q.sig)).slice(-400);r[level]=list;store.set('lr-seen',r);}
+function startTest(level,seed,sameQs){
+  const qs=sameQs||Engine.generate(level,seed,new Set(recentFor(level)));
+  if(!sameQs)remember(level,qs);
   S={level,seed,qs,ans:new Array(qs.length).fill(null),idx:0,timed:prefs.timed,section:0,secEnds:null,timedOut:new Set(),confirm:false};
   sectionIntro(0);
 }
@@ -861,7 +1026,7 @@ function results(){
   </div>
   <div class="review">${qs.map((q,i)=>reviewCard(q,i)).filter((h,i)=>filter==='all'||S.ans[i]!==qs[i].answer).join('')||'<div class="card" style="text-align:center"><b>Nothing to fix. Every answer was right!</b></div>'}</div>`;
   $app.querySelector('#again').onclick=()=>startTest(S.level,(Math.random()*1e9)>>>0);
-  $app.querySelector('#retry').onclick=()=>startTest(S.level,S.seed);
+  $app.querySelector('#retry').onclick=()=>startTest(S.level,S.seed,S.qs);
   $app.querySelector('#home').onclick=home;
   $app.querySelector('#r-time').onchange=e=>{prefs.timed=e.target.checked;savePrefs();};
   $app.querySelector('#r-read').onchange=e=>{prefs.read=e.target.checked;savePrefs();};
